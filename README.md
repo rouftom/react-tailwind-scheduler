@@ -1,8 +1,8 @@
 # @rouftomb/scheduler
 
 Calendrier React pour Tailwind, sans dépendance MUI. **État actuel** : modèle
-d'événements, layout des chevauchements, vues **mois**, **semaine** et **jour**,
-toolbar. La timeline arrive ensuite — voir `PLAN.md`, Phase 2.
+d'événements, layout des chevauchements, les **quatre vues** (mois, semaine,
+jour, timeline) et la toolbar — voir `PLAN.md`, Phase 2.
 
 ```bash
 bun add @rouftomb/scheduler
@@ -91,17 +91,20 @@ import { Scheduler } from '@rouftomb/scheduler'
 |---|---|
 | `events` | `EventInput[]`, normalisés avant rendu (les entrées invalides sont écartées) |
 | `date` / `defaultDate` | mode contrôlé / non contrôlé (défaut : aujourd'hui) |
-| `view` / `defaultView` | `month`, `week`, `day` ; `timeline` à venir |
+| `view` / `defaultView` | `month`, `week`, `day`, `timeline` |
 | `views` | vues proposées dans le sélecteur — filtrées sur celles réellement rendues |
 | `locale` / `messages` | langue (`fr-FR` → `fr`) et surcharges de libellés |
 | `weekStartsOn` | `1` (lundi, défaut) ou `0` (dimanche) |
 | `maxEventsPerDay` | événements visibles par cellule mois avant le « +n » (défaut : 3) |
 | `startHour` / `endHour` | plage horaire des vues semaine/jour (défaut : 0–24) |
 | `hourHeight` | hauteur d'une heure en pixels dans les vues semaine/jour (défaut : 44) |
+| `laneHeight` | hauteur d'un couloir dans la timeline (défaut : 32) |
 | `onEventClick`, `onDayClick`, `onShowMore` | interaction |
 
-`MonthView`, `WeekView` et `SchedulerToolbar` sont aussi exportés séparément si
-tu veux composer ton propre en-tête.
+`MonthView`, `WeekView`, `TimelineView` et `SchedulerToolbar` sont aussi
+exportés séparément si tu veux composer ton propre en-tête. Montées seules,
+chacune déduit ses libellés de sa prop `locale` ; sous `<Scheduler>`, le
+traducteur (locale + surcharges `messages`) du parent l'emporte.
 
 ## Vue semaine / jour
 
@@ -160,3 +163,21 @@ Tailwind v3 : ajoutez le même chemin `dist` à `content`.
 
 `color` d'un événement colore la barre latérale de la pastille (le fond reste
 neutre), ce qui garantit un contraste correct avec n'importe quelle couleur.
+
+## Timeline
+
+Frise horizontale sur la semaine, une ligne par ressource (`groupLabel`, sinon
+`user`, sinon « non assigné ») :
+
+```tsx
+<TimelineView date={date} events={events} locale="fr-FR" laneHeight={32} />
+```
+
+- un événement de nuit reste **une barre continue** (contrairement à la vue
+  semaine, qui le découpe à minuit) ;
+- une journée entière couvre des jours complets ;
+- les recouvrements d'une même ressource sont répartis en couloirs (`lane`).
+
+`buildTimelineLayout(events, date, { weekStartsOn })` est exporté : il renvoie
+des ratios `startRatio`/`endRatio` (0 → 1 sur la période), donc le rendu ne
+manipule aucune date.

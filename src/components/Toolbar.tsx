@@ -3,11 +3,11 @@ import {
   endOfWeek,
   formatDate,
   formatMonthYear,
-  startOfWeek,
-  useTranslator
+  startOfWeek
 } from '@rouftomb/core'
 import type { WeekStartsOn } from '@rouftomb/core'
 
+import { useViewTranslator } from '../i18n'
 import type { SchedulerView } from '../views'
 
 export interface SchedulerToolbarProps {
@@ -39,7 +39,7 @@ export function SchedulerToolbar({
   onViewChange,
   className
 }: SchedulerToolbarProps) {
-  const t = useTranslator()
+  const t = useViewTranslator(locale)
 
   return (
     <div

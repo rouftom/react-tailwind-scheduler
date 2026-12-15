@@ -17,10 +17,24 @@ export { MonthView } from './components/MonthView'
 export type { MonthViewProps } from './components/MonthView'
 export { WeekView } from './components/WeekView'
 export type { WeekViewProps } from './components/WeekView'
+export { TimelineView } from './components/TimelineView'
+export type { TimelineViewProps } from './components/TimelineView'
 export { Scheduler, shiftDate } from './components/Scheduler'
 export type { SchedulerProps } from './components/Scheduler'
 export { getViewTitle, SchedulerToolbar } from './components/Toolbar'
 export type { SchedulerToolbarProps } from './components/Toolbar'
+
+export {
+  buildTimelineLayout,
+  getEventGroup,
+  getTimelineDays,
+  UNGROUPED
+} from './timeline'
+export type {
+  TimelineItem,
+  TimelineLayoutOptions,
+  TimelineRow
+} from './timeline'
 
 export {
   buildWeekLayout,

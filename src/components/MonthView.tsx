@@ -8,11 +8,11 @@ import {
   getWeekdayNames,
   isSameMonth,
   isToday,
-  toDateKey,
-  useTranslator
+  toDateKey
 } from '@rouftomb/core'
 import type { WeekStartsOn } from '@rouftomb/core'
 
+import { useViewTranslator } from '../i18n'
 import { groupEventsByDay } from '../layout'
 import type { NormalizedEvent } from '../types'
 
@@ -61,7 +61,7 @@ export function MonthView({
   onShowMore,
   className
 }: MonthViewProps) {
-  const t = useTranslator()
+  const t = useViewTranslator(locale)
   const time = date.getTime()
 
   const weeks = useMemo(

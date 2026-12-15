@@ -16,6 +16,7 @@ import type { DateInput, EventInput, NormalizedEvent } from '../types'
 import { implementedViews, isImplementedView } from '../views'
 import type { SchedulerView } from '../views'
 import { MonthView } from './MonthView'
+import { TimelineView } from './TimelineView'
 import { WeekView } from './WeekView'
 import { SchedulerToolbar } from './Toolbar'
 
@@ -45,6 +46,8 @@ export interface SchedulerProps {
   endHour?: number
   /** Hauteur d'une heure en pixels dans les vues semaine/jour. */
   hourHeight?: number
+  /** Hauteur d'un couloir dans la timeline. */
+  laneHeight?: number
   defaultDurationMinutes?: number
   onEventClick?: (event: NormalizedEvent) => void
   onDayClick?: (date: Date) => void
@@ -78,6 +81,7 @@ export function Scheduler({
   startHour = 0,
   endHour = 24,
   hourHeight = 44,
+  laneHeight = 32,
   defaultDurationMinutes = 60,
   onEventClick,
   onDayClick,
@@ -162,6 +166,18 @@ export function Scheduler({
           />
         ) : null}
 
+        {currentView === 'timeline' ? (
+          <TimelineView
+            date={currentDate}
+            events={normalized}
+            locale={locale}
+            weekStartsOn={weekStartsOn}
+            laneHeight={laneHeight}
+            onEventClick={onEventClick}
+            onDayClick={onDayClick}
+          />
+        ) : null}
+
         {currentView === 'week' || currentView === 'day' ? (
           <WeekView
             date={currentDate}
@@ -189,11 +205,11 @@ export function shiftDate(
 ): Date {
   switch (view) {
     case 'week':
+    case 'timeline':
       return addDays(date, direction * 7)
     case 'day':
       return addDays(date, direction)
     case 'month':
-    case 'timeline':
     default:
       return addMonths(date, direction)
   }

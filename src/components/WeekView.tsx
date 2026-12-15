@@ -4,10 +4,11 @@ import {
   cn,
   formatDate,
   formatTime,
-  isToday,
-  useTranslator
+  isToday
 } from '@rouftomb/core'
 import type { WeekStartsOn } from '@rouftomb/core'
+
+import { useViewTranslator } from '../i18n'
 
 import type { NormalizedEvent } from '../types'
 import { buildWeekLayout, getHourTicks, resolveHourRange } from '../week'
@@ -55,7 +56,7 @@ export function WeekView({
   onDayClick,
   className
 }: WeekViewProps) {
-  const t = useTranslator()
+  const t = useViewTranslator(locale)
   const time = date.getTime()
 
   const columns = useMemo(

@@ -30,18 +30,47 @@ describe('Scheduler', () => {
     expect(screen.getAllByRole('gridcell')).toHaveLength(42)
   })
 
-  test('le sélecteur de vue ne propose que les vues implémentées', () => {
+  test('le sélecteur propose les quatre vues par défaut', () => {
+    render(<Scheduler defaultDate={december} events={[]} />)
+
+    for (const name of ['Month', 'Week', 'Day', 'Timeline']) {
+      expect(screen.getByRole('button', { name })).toBeTruthy()
+    }
+  })
+
+  test('respecte la liste de vues fournie', () => {
+    render(
+      <Scheduler defaultDate={december} events={[]} views={['month', 'day']} />
+    )
+
+    expect(screen.getByRole('button', { name: 'Month' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Day' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Week' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Timeline' })).toBeNull()
+  })
+
+  test('bascule en timeline, groupée par ressource', () => {
     render(
       <Scheduler
         defaultDate={december}
-        events={[]}
-        views={['month', 'week', 'timeline']}
+        locale="fr"
+        events={[
+          {
+            id: 'a',
+            title: 'Consultation',
+            start: '2026-12-15T09:00:00',
+            end: '2026-12-15T10:00:00',
+            groupLabel: 'Dr Murphy'
+          }
+        ]}
       />
     )
 
-    expect(screen.getByRole('button', { name: 'Week' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Month' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Timeline' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Chronologie' }))
+
+    expect(screen.getByText('Dr Murphy')).toBeTruthy()
+    expect(screen.getByTitle(/Consultation/)).toBeTruthy()
+    expect(screen.getByRole('heading').textContent).toContain('–')
   })
 
   test('bascule en vue semaine puis en vue jour', () => {
@@ -197,6 +226,6 @@ describe('shiftDate', () => {
     expect(shiftDate(date, 'month', 1).getFullYear()).toBe(2027)
     expect(shiftDate(date, 'week', 1).getDate()).toBe(22)
     expect(shiftDate(date, 'day', -1).getDate()).toBe(14)
-    expect(shiftDate(date, 'timeline', -1).getMonth()).toBe(10)
+    expect(shiftDate(date, 'timeline', -1).getDate()).toBe(8)
   })
 })

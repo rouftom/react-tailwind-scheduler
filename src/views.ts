@@ -13,12 +13,13 @@ export const allViews: readonly SchedulerView[] = [
  * Vues réellement rendues à ce stade.
  *
  * `Scheduler` n'affiche que celles-ci : la toolbar ne doit pas proposer une vue
- * vide. Reste `timeline`.
+ * vide. Les quatre vues sont désormais rendues.
  */
 export const implementedViews: readonly SchedulerView[] = [
   'month',
   'week',
-  'day'
+  'day',
+  'timeline'
 ] as const
 
 export function isImplementedView(view: SchedulerView): boolean {
