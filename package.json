@@ -1,7 +1,7 @@
 {
   "name": "@rouftomb/scheduler",
-  "version": "0.0.0",
-  "description": "Calendrier React pour Tailwind : modèle d'événements, layout des chevauchements et vues mois/semaine/jour/timeline — 8 langues, sans dépendance MUI",
+  "version": "0.1.0",
+  "description": "Calendrier React pour Tailwind : modèle d'événements, layout des chevauchements et vues mois/semaine/jour/timeline/agenda — 8 langues, sans dépendance MUI",
   "keywords": [
     "react",
     "tailwind",
