@@ -205,3 +205,19 @@ clavier — elle ne peut pas décider à la place de l'appelant.
 Les vues semaine et timeline restent des boutons dans l'ordre de tabulation
 naturel (événements et en-têtes) ; la navigation par flèches dans la grille
 horaire n'est pas encore implémentée.
+
+## Sélecteur de date
+
+La toolbar affiche un bouton calendrier dès que `onDateChange` est fourni
+(`Scheduler` le câble sur sa date courante) :
+
+```tsx
+<Scheduler date={date} onDateChange={setDate} events={events} />
+```
+
+Le panneau (`DatePickerPopover`, exporté) est écrit sur `getMonthMatrix` — pas de
+`react-day-picker`, donc pas de feuille de style à importer et un rendu identique
+aux vues (début de semaine, libellés `Intl`, tokens `--rt-*`). Il n'est pas
+modal : `Échap` ou un clic extérieur le referme, et le focus revient au bouton ;
+une seule case est tabulable, les flèches déplacent le curseur (inversées en
+RTL), `PageUp`/`PageDown` changent de mois, `Entrée`/`Espace` sélectionnent.

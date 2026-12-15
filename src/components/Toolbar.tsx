@@ -9,6 +9,7 @@ import type { WeekStartsOn } from '@rouftomb/core'
 
 import { useViewTranslator } from '../i18n'
 import type { SchedulerView } from '../views'
+import { DatePickerPopover } from './DatePickerPopover'
 
 export interface SchedulerToolbarProps {
   date: Date
@@ -19,6 +20,8 @@ export interface SchedulerToolbarProps {
   weekStartsOn?: WeekStartsOn
   /** `-1` précédent, `0` aujourd'hui, `1` suivant. */
   onNavigate?: (direction: -1 | 0 | 1) => void
+  /** Date choisie dans le sélecteur ; sans callback, le sélecteur est masqué. */
+  onDateChange?: (date: Date) => void
   onViewChange?: (view: SchedulerView) => void
   className?: string
 }
@@ -27,7 +30,9 @@ export interface SchedulerToolbarProps {
  * En-tête du scheduler : titre de la période, navigation et sélecteur de vue.
  *
  * Le titre suit la vue (`décembre 2026`, `14 – 20 déc. 2026`, `mardi 15
- * décembre 2026`) et les libellés viennent du traducteur courant.
+ * décembre 2026`) et les libellés viennent du traducteur courant. Le sélecteur
+ * de date n'apparaît que si `onDateChange` est fourni : sans callback il ne
+ * pourrait rien faire.
  */
 export function SchedulerToolbar({
   date,
@@ -36,6 +41,7 @@ export function SchedulerToolbar({
   locale,
   weekStartsOn = 1,
   onNavigate,
+  onDateChange,
   onViewChange,
   className
 }: SchedulerToolbarProps) {
@@ -67,6 +73,14 @@ export function SchedulerToolbar({
           glyph="›"
           onClick={() => onNavigate?.(1)}
         />
+        {onDateChange ? (
+          <DatePickerPopover
+            date={date}
+            locale={locale}
+            weekStartsOn={weekStartsOn}
+            onSelect={onDateChange}
+          />
+        ) : null}
       </div>
 
       <h2

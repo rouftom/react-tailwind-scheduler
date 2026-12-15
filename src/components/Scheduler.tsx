@@ -150,6 +150,7 @@ export function Scheduler({
           locale={locale}
           weekStartsOn={weekStartsOn}
           onNavigate={handleNavigate}
+          onDateChange={setCurrentDate}
           onViewChange={setCurrentView}
         />
 
