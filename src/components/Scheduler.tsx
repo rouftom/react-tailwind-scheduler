@@ -163,6 +163,7 @@ export function Scheduler({
             onEventClick={onEventClick}
             onDayClick={onDayClick}
             onShowMore={onShowMore}
+            onMonthChange={setCurrentDate}
           />
         ) : null}
 

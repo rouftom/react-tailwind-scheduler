@@ -181,3 +181,27 @@ Frise horizontale sur la semaine, une ligne par ressource (`groupLabel`, sinon
 `buildTimelineLayout(events, date, { weekStartsOn })` est exporté : il renvoie
 des ratios `startRatio`/`endRatio` (0 → 1 sur la période), donc le rendu ne
 manipule aucune date.
+
+## Accessibilité et clavier
+
+La grille mois expose `role="grid"` avec des lignes (`role="row"`), des en-têtes
+`columnheader` et des `gridcell`. Aujourd'hui est marqué `aria-current="date"`
+(jamais `aria-selected` : aucune sélection n'existe).
+
+Une seule case mois est dans l'ordre de tabulation (*roving tabindex*), puis :
+
+| Touche | Action |
+|---|---|
+| `←` / `→` | jour précédent / suivant |
+| `↑` / `↓` | semaine précédente / suivante |
+| `Home` / `End` | premier / dernier jour de la semaine |
+| `PageUp` / `PageDown` | mois précédent / suivant (si `onMonthChange` est fourni) |
+| `Entrée` / `Espace` | active le jour (`onDayClick`) |
+
+`MonthView` expose `onMonthChange` pour la pagination ; `Scheduler` le câble sur
+sa date courante. Montée seule sans ce callback, la vue ne change pas de mois au
+clavier — elle ne peut pas décider à la place de l'appelant.
+
+Les vues semaine et timeline restent des boutons dans l'ordre de tabulation
+naturel (événements et en-têtes) ; la navigation par flèches dans la grille
+horaire n'est pas encore implémentée.
