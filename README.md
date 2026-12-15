@@ -62,7 +62,7 @@ la première colonne libre. Une grappe suivante repart en pleine largeur.
 `groupEventsByDay()` indexe les événements par jour (`yyyy-MM-dd`) en découpant
 ceux qui traversent minuit — la base des vues semaine et jour.
 
-## Migration depuis `react-mui-scheduler`
+## Pont avec les événements v2
 
 ```ts
 import { fromLegacyEvent, normalizeEvents } from '@rouftomb/scheduler'
@@ -71,7 +71,8 @@ const { events } = normalizeEvents(legacyEvents.map(fromLegacyEvent))
 ```
 
 `fromLegacyEvent` convertit `label`, `date`, `startHour`/`endHour` (format
-`04:00 AM`) et conserve `color`, `groupLabel`, `user`, `icon`.
+`04:00 AM`) et conserve `color`, `groupLabel`, `user`, `icon`. Le tableau de
+correspondance complet (options, toolbar, callbacks) est en fin de document.
 
 ## Composant
 
@@ -419,3 +420,45 @@ ignore accents et casse — `medecin` trouve « Médecin », `DINER` trouve « D
 Une requête vide renvoie **le même tableau**, donc les vues ne recalculent pas
 leur layout. La saisie elle-même n'est pas retardée : le champ reste contrôlé,
 seul le filtre attend (`useDebouncedValue` dans `@rouftomb/core`).
+
+## Migration depuis `react-mui-scheduler` v2
+
+Le modèle d'événement change : v2 ne portait qu'une date et deux libellés
+d'heure, v3 travaille sur un `start`/`end` réels. `fromLegacyEvent` fait le pont
+pendant la transition :
+
+```tsx
+import { fromLegacyEvent } from '@rouftomb/scheduler'
+
+const events = legacyEvents.map(fromLegacyEvent)
+```
+
+| v2 (`react-mui-scheduler` 2.x) | v3 (`@rouftomb/scheduler`) |
+|---|---|
+| `events: { id, label, date, startHour, endHour }` | `events: { id, title, start, end, allDay?, color?, groupLabel?, user? }` (`Date` ou ISO) |
+| `options.defaultMode` | `defaultView` (`month`, `week`, `day`, `timeline`, `agenda`) |
+| `options.startWeekOn: 'mon' \| 'sun'` | `weekStartsOn: 1 \| 0` |
+| `options.transitionMode` | retiré : plus d'animation de changement de vue, le CSS de l'hôte décide |
+| `options.minWidth` / `maxWidth` / `minHeight` / `maxHeight` / `height` | `className` / `style` sur le conteneur |
+| `alertProps` (Alerte MUI) | retiré : la notification est du ressort de l'application |
+| `toolbarProps.showSearchBar` | `searchable` |
+| `toolbarProps.showSwitchModeButtons` | `views` (liste des vues proposées) — une seule vue masque le sélecteur |
+| `toolbarProps.showDatePicker` | le sélecteur apparaît dès que `onDateChange` est fourni |
+| `toolbarProps.showOptions` | `toolbarExtra` |
+| `locale` / `messages` | identiques ; `messages` est typé (`CommonMessages`) et fusionné |
+| `legacyStyle` | retiré : un seul rendu |
+| `PaperProps` | `className` |
+| `preventDefaultOnSearch` | retiré : la recherche n'est pas un formulaire soumis |
+| `onCellClick(event, row, day)` | `onDayClick(date)`, `onSlotClick(start, end)`, `onRangeSelect(start, end)` |
+| `onTaskClick(event, task)` | `onEventClick(event)` + `onEventDoubleClick(event)` |
+| `onEventsChange(event)` | `onEventMove(event, range)` / `onEventResize(event, range)` + mutation côté application |
+| `onSearchResult(result)` | retiré : le filtre s'applique en interne (`filterEvents` est exporté pour filtrer en amont) |
+| `onAlertCloseButtonClicked` | retiré avec `alertProps` |
+
+Ajouts v3 sans équivalent v2 : vue `agenda`, `onEventDelete`,
+`renderEvent`, `onSlotClick`, `onRangeSelect`, `onEventMove`, `onEventResize`,
+`startHour`/`endHour`, `hourHeight`, `laneHeight`, `agendaDays`,
+`defaultDurationMinutes`, `searchDebounceMs`.
+
+Les heures de v2 (`'04:00 AM'`) sont lues en heure locale par
+`fromLegacyEvent` ; un événement sans heure devient une journée entière.
