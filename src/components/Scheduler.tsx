@@ -16,6 +16,7 @@ import type { DateInput, EventInput, NormalizedEvent } from '../types'
 import { implementedViews, isImplementedView } from '../views'
 import type { SchedulerView } from '../views'
 import { MonthView } from './MonthView'
+import { WeekView } from './WeekView'
 import { SchedulerToolbar } from './Toolbar'
 
 export interface SchedulerProps {
@@ -39,6 +40,11 @@ export interface SchedulerProps {
   views?: readonly SchedulerView[]
   weekStartsOn?: WeekStartsOn
   maxEventsPerDay?: number
+  /** Plage horaire des vues semaine/jour (0–23 puis 1–24). */
+  startHour?: number
+  endHour?: number
+  /** Hauteur d'une heure en pixels dans les vues semaine/jour. */
+  hourHeight?: number
   defaultDurationMinutes?: number
   onEventClick?: (event: NormalizedEvent) => void
   onDayClick?: (date: Date) => void
@@ -69,6 +75,9 @@ export function Scheduler({
   views = implementedViews,
   weekStartsOn = 1,
   maxEventsPerDay = 3,
+  startHour = 0,
+  endHour = 24,
+  hourHeight = 44,
   defaultDurationMinutes = 60,
   onEventClick,
   onDayClick,
@@ -150,6 +159,21 @@ export function Scheduler({
             onEventClick={onEventClick}
             onDayClick={onDayClick}
             onShowMore={onShowMore}
+          />
+        ) : null}
+
+        {currentView === 'week' || currentView === 'day' ? (
+          <WeekView
+            date={currentDate}
+            events={normalized}
+            locale={locale}
+            weekStartsOn={weekStartsOn}
+            days={currentView === 'day' ? 1 : 7}
+            startHour={startHour}
+            endHour={endHour}
+            hourHeight={hourHeight}
+            onEventClick={onEventClick}
+            onDayClick={onDayClick}
           />
         ) : null}
       </section>

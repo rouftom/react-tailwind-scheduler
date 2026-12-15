@@ -39,8 +39,37 @@ describe('Scheduler', () => {
       />
     )
 
-    expect(screen.queryByRole('button', { name: 'Week' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Week' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Month' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Timeline' })).toBeNull()
+  })
+
+  test('bascule en vue semaine puis en vue jour', () => {
+    render(
+      <Scheduler
+        defaultDate={december}
+        events={[
+          {
+            id: 'a',
+            title: 'Consultation',
+            start: '2026-12-15T09:00:00',
+            end: '2026-12-15T10:00:00'
+          }
+        ]}
+        locale="fr"
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Semaine' }))
+
+    expect(screen.getByRole('heading').textContent).toContain('–')
+    expect(screen.getByTitle('Consultation')).toBeTruthy()
+    expect(screen.queryAllByRole('gridcell')).toHaveLength(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Jour' }))
+
+    expect(screen.getByRole('heading').textContent).toBe('mardi 15 décembre 2026')
+    expect(screen.getAllByTitle('Consultation')).toHaveLength(1)
   })
 
   test('navigue mois précédent / suivant / aujourd’hui (non contrôlé)', () => {

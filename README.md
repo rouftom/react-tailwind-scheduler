@@ -1,8 +1,8 @@
 # @rouftomb/scheduler
 
 Calendrier React pour Tailwind, sans dépendance MUI. **État actuel** : modèle
-d'événements, layout des chevauchements, vue **mois** et toolbar. Les vues
-semaine/jour/timeline arrivent ensuite — voir `PLAN.md`, Phase 2.
+d'événements, layout des chevauchements, vues **mois**, **semaine** et **jour**,
+toolbar. La timeline arrive ensuite — voir `PLAN.md`, Phase 2.
 
 ```bash
 bun add @rouftomb/scheduler
@@ -91,15 +91,48 @@ import { Scheduler } from '@rouftomb/scheduler'
 |---|---|
 | `events` | `EventInput[]`, normalisés avant rendu (les entrées invalides sont écartées) |
 | `date` / `defaultDate` | mode contrôlé / non contrôlé (défaut : aujourd'hui) |
-| `view` / `defaultView` | `month` (seule implémentée) ; `week`, `day`, `timeline` à venir |
+| `view` / `defaultView` | `month`, `week`, `day` ; `timeline` à venir |
 | `views` | vues proposées dans le sélecteur — filtrées sur celles réellement rendues |
 | `locale` / `messages` | langue (`fr-FR` → `fr`) et surcharges de libellés |
 | `weekStartsOn` | `1` (lundi, défaut) ou `0` (dimanche) |
-| `maxEventsPerDay` | événements visibles par cellule avant le « +n » (défaut : 3) |
+| `maxEventsPerDay` | événements visibles par cellule mois avant le « +n » (défaut : 3) |
+| `startHour` / `endHour` | plage horaire des vues semaine/jour (défaut : 0–24) |
+| `hourHeight` | hauteur d'une heure en pixels dans les vues semaine/jour (défaut : 44) |
 | `onEventClick`, `onDayClick`, `onShowMore` | interaction |
 
-`MonthView` et `SchedulerToolbar` sont aussi exportés séparément si tu veux
-composer ton propre en-tête.
+`MonthView`, `WeekView` et `SchedulerToolbar` sont aussi exportés séparément si
+tu veux composer ton propre en-tête.
+
+## Vue semaine / jour
+
+`WeekView` affiche une grille horaire, une colonne par jour (`days={7}`) ou une
+seule (`days={1}`) :
+
+```tsx
+<WeekView
+  date={new Date(2026, 11, 16)}
+  events={events}
+  days={7}
+  startHour={8}
+  endHour={20}
+  hourHeight={48}
+  locale="fr-FR"
+/>
+```
+
+Deux points de comportement :
+
+- un événement de 22 h à 2 h est **rogné** sur chaque jour : 22 h → minuit le
+  premier, minuit → 2 h le lendemain (sinon il bloquerait toute la journée
+  suivante dans le calcul des chevauchements) ;
+- les événements « journée entière » sortent de la grille et occupent la bande
+  supérieure.
+
+Le calcul est isolé dans `buildWeekLayout(events, date, options)` (exporté et
+testé) : il renvoie, par jour, les événements journée entière et, pour chaque
+événement horaire, `column`/`columns` plus `startMinutes`/`endMinutes` depuis le
+haut de la grille. Le rendu en pixels ne fait plus que multiplier par
+`hourHeight`.
 
 ## Styling
 
