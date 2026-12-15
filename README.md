@@ -99,6 +99,7 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `startHour` / `endHour` | plage horaire des vues semaine/jour (défaut : 0–24) |
 | `hourHeight` | hauteur d'une heure en pixels dans les vues semaine/jour (défaut : 44) |
 | `laneHeight` | hauteur d'un couloir dans la timeline (défaut : 32) |
+| `onEventDoubleClick` | double-clic sur un événement (le clic simple est aussi émis) |
 | `onSlotClick` | créneau d'une heure cliqué/activé dans semaine et jour |
 | `searchable` | affiche un champ de recherche dans la toolbar (défaut : `false`) |
 | `searchDebounceMs` | délai d'inactivité avant d'appliquer le filtre (défaut : 200) |
@@ -231,6 +232,17 @@ aux vues (début de semaine, libellés `Intl`, tokens `--rt-*`). Il n'est pas
 modal : `Échap` ou un clic extérieur le referme, et le focus revient au bouton ;
 une seule case est tabulable, les flèches déplacent le curseur (inversées en
 RTL), `PageUp`/`PageDown` changent de mois, `Entrée`/`Espace` sélectionnent.
+
+## Interaction
+
+- `onEventClick` / `onEventDoubleClick` sur les événements des quatre vues. Un
+  double-clic émet **aussi** le clic simple (pas de temporisation qui
+  retarderait la sélection) : l'appelant décide, par exemple en ouvrant
+  l'éditeur sur le double-clic seulement.
+- `onDayClick` sur les numéros de jour (mois, en-têtes semaine, timeline).
+- `onSlotClick(start, end)` sur chaque heure des vues semaine/jour.
+
+Reste à faire : sélection de plage, drag-move, resize, dialogue de création.
 
 ## Recherche
 

@@ -25,6 +25,8 @@ export interface TimelineViewProps {
   /** Hauteur d'un couloir dans une ligne de groupe. Défaut : 32. */
   laneHeight?: number
   onEventClick?: (event: NormalizedEvent) => void
+  /** Double-clic sur un événement (le clic simple est aussi émis). */
+  onEventDoubleClick?: (event: NormalizedEvent) => void
   onDayClick?: (date: Date) => void
   className?: string
 }
@@ -46,6 +48,7 @@ export function TimelineView({
   weekStartsOn = 1,
   laneHeight = 32,
   onEventClick,
+  onEventDoubleClick,
   onDayClick,
   className
 }: TimelineViewProps) {
@@ -146,6 +149,7 @@ export function TimelineView({
                       : `${event.title} · ${formatTimeRange(event.start, event.end, locale)}`
                   }
                   onClick={() => onEventClick?.(event)}
+                  onDoubleClick={() => onEventDoubleClick?.(event)}
                   className="absolute overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 text-left text-xs shadow-sm hover:bg-[var(--rt-color-border,#e2e8f0)]"
                   style={{
                     left: `${startRatio * 100}%`,

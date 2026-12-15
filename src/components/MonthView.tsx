@@ -33,6 +33,8 @@ export interface MonthViewProps {
   /** Événements visibles par cellule avant le « +n ». Défaut : 3. */
   maxEventsPerDay?: number
   onEventClick?: (event: NormalizedEvent) => void
+  /** Double-clic sur un événement (le clic simple est aussi émis). */
+  onEventDoubleClick?: (event: NormalizedEvent) => void
   /** Clic (ou Entrée/Espace au clavier) sur le numéro du jour. */
   onDayClick?: (date: Date) => void
   /** Remplace le comportement par défaut du « +n » (qui retombe sur `onDayClick`). */
@@ -70,6 +72,7 @@ export function MonthView({
   weekStartsOn = 1,
   maxEventsPerDay = 3,
   onEventClick,
+  onEventDoubleClick,
   onDayClick,
   onShowMore,
   onMonthChange,
@@ -246,6 +249,7 @@ export function MonthView({
                         <button
                           type="button"
                           onClick={() => onEventClick?.(event)}
+                          onDoubleClick={() => onEventDoubleClick?.(event)}
                           title={event.title}
                           className={cn(
                             'flex w-full items-center gap-1 truncate rounded-[var(--rt-radius-sm,0.25rem)] border-l-2',

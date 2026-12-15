@@ -56,6 +56,8 @@ export interface SchedulerProps {
   searchDebounceMs?: number
   defaultDurationMinutes?: number
   onEventClick?: (event: NormalizedEvent) => void
+  /** Double-clic sur un événement, pour ouvrir un éditeur par exemple. */
+  onEventDoubleClick?: (event: NormalizedEvent) => void
   onDayClick?: (date: Date) => void
   /** Créneau d'une heure cliqué (ou activé au clavier) dans semaine/jour. */
   onSlotClick?: (start: Date, end: Date) => void
@@ -94,6 +96,7 @@ export function Scheduler({
   searchDebounceMs = 200,
   defaultDurationMinutes = 60,
   onEventClick,
+  onEventDoubleClick,
   onDayClick,
   onShowMore,
   onSlotClick,
@@ -185,6 +188,7 @@ export function Scheduler({
             weekStartsOn={weekStartsOn}
             maxEventsPerDay={maxEventsPerDay}
             onEventClick={onEventClick}
+            onEventDoubleClick={onEventDoubleClick}
             onDayClick={onDayClick}
             onShowMore={onShowMore}
             onMonthChange={setCurrentDate}
@@ -199,6 +203,7 @@ export function Scheduler({
             weekStartsOn={weekStartsOn}
             laneHeight={laneHeight}
             onEventClick={onEventClick}
+            onEventDoubleClick={onEventDoubleClick}
             onDayClick={onDayClick}
           />
         ) : null}
@@ -214,6 +219,7 @@ export function Scheduler({
             endHour={endHour}
             hourHeight={hourHeight}
             onEventClick={onEventClick}
+            onEventDoubleClick={onEventDoubleClick}
             onDayClick={onDayClick}
             onSlotClick={onSlotClick}
           />

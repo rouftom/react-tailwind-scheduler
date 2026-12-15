@@ -30,6 +30,8 @@ export interface WeekViewProps {
   /** Hauteur d'une heure en pixels. Défaut : 44. */
   hourHeight?: number
   onEventClick?: (event: NormalizedEvent) => void
+  /** Double-clic sur un événement (le clic simple est aussi émis). */
+  onEventDoubleClick?: (event: NormalizedEvent) => void
   /** Clic sur l'en-tête d'un jour. */
   onDayClick?: (date: Date) => void
   /** Clic (ou Entrée/Espace) sur un créneau vide d'une heure. */
@@ -68,6 +70,7 @@ export function WeekView({
   endHour = 24,
   hourHeight = 44,
   onEventClick,
+  onEventDoubleClick,
   onDayClick,
   onSlotClick,
   className
@@ -234,6 +237,7 @@ export function WeekView({
                   type="button"
                   title={event.title}
                   onClick={() => onEventClick?.(event)}
+                  onDoubleClick={() => onEventDoubleClick?.(event)}
                   className="truncate rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 py-0.5 text-left text-xs hover:bg-[var(--rt-color-border,#e2e8f0)]"
                   style={{
                     borderLeftColor:
@@ -314,6 +318,7 @@ export function WeekView({
                   type="button"
                   title={event.title}
                   onClick={() => onEventClick?.(event)}
+                  onDoubleClick={() => onEventDoubleClick?.(event)}
                   className="absolute z-10 overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 py-0.5 text-left text-xs shadow-sm hover:bg-[var(--rt-color-border,#e2e8f0)]"
                   style={{
                     top: (startMinutes / 60) * hourHeight,
