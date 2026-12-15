@@ -57,6 +57,8 @@ export interface SchedulerProps {
   defaultDurationMinutes?: number
   onEventClick?: (event: NormalizedEvent) => void
   onDayClick?: (date: Date) => void
+  /** Créneau d'une heure cliqué (ou activé au clavier) dans semaine/jour. */
+  onSlotClick?: (start: Date, end: Date) => void
   onShowMore?: (date: Date, events: NormalizedEvent[]) => void
   className?: string
 }
@@ -94,6 +96,7 @@ export function Scheduler({
   onEventClick,
   onDayClick,
   onShowMore,
+  onSlotClick,
   className
 }: SchedulerProps) {
   const translator = useMemo(
@@ -212,6 +215,7 @@ export function Scheduler({
             hourHeight={hourHeight}
             onEventClick={onEventClick}
             onDayClick={onDayClick}
+            onSlotClick={onSlotClick}
           />
         ) : null}
       </section>

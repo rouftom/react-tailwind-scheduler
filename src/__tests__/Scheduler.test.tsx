@@ -49,6 +49,29 @@ describe('Scheduler', () => {
     expect(screen.queryByRole('button', { name: 'Timeline' })).toBeNull()
   })
 
+  test('remonte les créneaux cliqués en vue semaine', () => {
+    const picked: string[] = []
+
+    render(
+      <Scheduler
+        defaultDate={december}
+        defaultView="week"
+        events={[]}
+        startHour={8}
+        endHour={12}
+        onSlotClick={(start, end) =>
+          picked.push(`${start.getDate()} ${start.getHours()}→${end.getHours()}`)
+        }
+      />
+    )
+
+    fireEvent.click(
+      document.querySelector('[data-slot="2026-12-15-9"]') as HTMLElement
+    )
+
+    expect(picked).toEqual(['15 9→10'])
+  })
+
   test('bascule en timeline, groupée par ressource', () => {
     render(
       <Scheduler

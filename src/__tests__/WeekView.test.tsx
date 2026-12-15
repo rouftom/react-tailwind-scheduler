@@ -14,7 +14,7 @@ const events = (inputs: EventInput[]) => normalizeEvents(inputs).events
 
 describe('WeekView', () => {
   test('affiche 7 colonnes et les heures', () => {
-    render(
+    const { container } = render(
       <WeekView
         date={wednesday}
         events={events([])}
@@ -24,7 +24,9 @@ describe('WeekView', () => {
       />
     )
 
-    const headers = screen.getAllByRole('button', { name: /2026/i })
+    const headers = [
+      ...container.querySelectorAll<HTMLButtonElement>('[data-day-header]')
+    ]
 
     expect(headers).toHaveLength(7)
     expect(headers[0].getAttribute('aria-label')).toMatch(/14 décembre 2026/i)
@@ -97,12 +99,16 @@ describe('WeekView', () => {
   })
 
   test('en vue jour, une seule colonne et le jour en entier', () => {
-    render(<WeekView date={wednesday} events={events([])} days={1} locale="fr" />)
+    const { container } = render(
+      <WeekView date={wednesday} events={events([])} days={1} locale="fr" />
+    )
 
-    const [header] = screen.getAllByRole('button', { name: /2026/i })
+    const headers = [
+      ...container.querySelectorAll<HTMLButtonElement>('[data-day-header]')
+    ]
 
-    expect(screen.getAllByRole('button', { name: /2026/i })).toHaveLength(1)
-    expect(header.textContent).toContain('mercredi')
+    expect(headers).toHaveLength(1)
+    expect(headers[0].textContent).toContain('mercredi')
   })
 
   test('remonte les clics sur l’événement et le jour', () => {
@@ -122,10 +128,90 @@ describe('WeekView', () => {
 
     fireEvent.click(screen.getByTitle('Réunion'))
     fireEvent.click(
-      screen.getAllByRole('button', { name: /December 16, 2026/i })[0]
+      screen.getByRole('button', { name: /^Wednesday, December 16, 2026$/ })
     )
 
     expect(clicked).toEqual(['a'])
     expect(days).toEqual([wednesday.toDateString()])
+  })
+})
+
+describe('WeekView — créneaux', () => {
+  test('un clic sur un créneau remonte l’heure de début et de fin', () => {
+    const picked: string[] = []
+    const { container } = render(
+      <WeekView
+        date={wednesday}
+        events={events([])}
+        startHour={8}
+        endHour={12}
+        onSlotClick={(start, end) =>
+          picked.push(
+            `${start.getDate()} ${start.getHours()}h→${end.getHours()}h`
+          )
+        }
+      />
+    )
+
+    fireEvent.click(container.querySelector('[data-slot="2026-12-16-10"]')!)
+
+    expect(picked).toEqual(['16 10h→11h'])
+  })
+
+  test('une seule case est tabulable et les flèches parcourent la grille', () => {
+    const picked: string[] = []
+    const { container } = render(
+      <WeekView
+        date={wednesday}
+        events={events([])}
+        startHour={8}
+        endHour={12}
+        onSlotClick={(start, end) =>
+          picked.push(
+            `${start.getDate()} ${start.getHours()}h→${end.getHours()}h`
+          )
+        }
+      />
+    )
+
+    expect(container.querySelectorAll('[data-slot][tabindex="0"]')).toHaveLength(1)
+
+    const slot = (key: string) =>
+      container.querySelector<HTMLButtonElement>(`[data-slot="${key}"]`)!
+
+    slot('2026-12-16-9').focus()
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' })
+
+    expect(document.activeElement).toBe(slot('2026-12-16-10'))
+    expect(slot('2026-12-16-10').getAttribute('tabindex')).toBe('0')
+
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(slot('2026-12-17-10'))
+
+    // Bornes de la journée visible.
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' })
+    expect(document.activeElement).toBe(slot('2026-12-17-8'))
+
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(slot('2026-12-17-8'))
+
+    fireEvent.keyDown(document.activeElement!, { key: 'End' })
+    expect(document.activeElement).toBe(slot('2026-12-17-11'))
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter' })
+
+    expect(picked).toEqual(['17 11h→12h'])
+  })
+
+  test('les créneaux sont étiquetés avec le jour et l’heure', () => {
+    const { container } = render(
+      <WeekView date={wednesday} events={events([])} startHour={8} endHour={12} />
+    )
+
+    expect(
+      container
+        .querySelector('[data-slot="2026-12-16-9"]')
+        ?.getAttribute('aria-label')
+    ).toBe('Wednesday, December 16, 2026, 9:00 AM')
   })
 })

@@ -1,10 +1,14 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 
 import {
   cn,
+  combineDateTime,
   formatDate,
   formatTime,
-  isToday
+  isSameDay,
+  isToday,
+  toDateKey
 } from '@rouftomb/core'
 import type { WeekStartsOn } from '@rouftomb/core'
 
@@ -28,10 +32,14 @@ export interface WeekViewProps {
   onEventClick?: (event: NormalizedEvent) => void
   /** Clic sur l'en-tête d'un jour. */
   onDayClick?: (date: Date) => void
+  /** Clic (ou Entrée/Espace) sur un créneau vide d'une heure. */
+  onSlotClick?: (start: Date, end: Date) => void
   className?: string
 }
 
 const GUTTER = '4rem'
+
+const slotKey = (day: Date, hour: number) => `${toDateKey(day)}-${hour}`
 
 /**
  * Vue semaine / jour : grille horaire, une colonne par jour.
@@ -42,6 +50,13 @@ const GUTTER = '4rem'
  *
  * La grille défile verticalement (`max-h-[70vh]`) : la plage 0 h–24 h complète
  * tient dans le conteneur sans écraser les événements courts.
+ *
+ * Chaque heure de chaque jour est un bouton transparent (sous les événements)
+ * qui remonte `onSlotClick` — c'est le point d'entrée d'une future création par
+ * clic. Une seule case est tabulable (*roving tabindex*) et les flèches
+ * parcourent la grille : `↓`/`↑` d'une heure, `←`/`→` d'un jour, `Home`/`End`
+ * aux bornes de la journée. Les flèches restent dans la semaine affichée : le
+ * changement de période reste l'affaire de la toolbar.
  */
 export function WeekView({
   date,
@@ -54,6 +69,7 @@ export function WeekView({
   hourHeight = 44,
   onEventClick,
   onDayClick,
+  onSlotClick,
   className
 }: WeekViewProps) {
   const t = useViewTranslator(locale)
@@ -73,6 +89,85 @@ export function WeekView({
 
   const range = resolveHourRange(startHour, endHour)
   const ticks = getHourTicks(range.startHour, range.endHour)
+
+  const gridRef = useRef<HTMLDivElement>(null)
+  const keyboardNav = useRef(false)
+  const [activeSlot, setActiveSlot] = useState(() => {
+    const first = columns[0]
+    const today = columns.find(column => isSameDay(column.day, new Date()))
+
+    return slotKey((today ?? first).day, range.startHour)
+  })
+
+  // Le focus suit la case active après une navigation clavier uniquement : un
+  // re-rendu (changement d'événements) ne doit pas voler le focus.
+  useEffect(() => {
+    if (!keyboardNav.current) return
+
+    gridRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-slot="${activeSlot}"]`)
+      ?.focus()
+  }, [activeSlot])
+
+  const moveSlot = (key: string) => {
+    keyboardNav.current = true
+    setActiveSlot(key)
+  }
+
+  const handleSlotKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    dayIndex: number,
+    hour: number
+  ) => {
+    const column = columns[dayIndex]
+    const lastHour = range.endHour - 1
+    const clamp = (value: number) => Math.min(Math.max(value, range.startHour), lastHour)
+
+    switch (event.key) {
+      case 'ArrowUp':
+        event.preventDefault()
+        moveSlot(slotKey(column.day, clamp(hour - 1)))
+        break
+      case 'ArrowDown':
+        event.preventDefault()
+        moveSlot(slotKey(column.day, clamp(hour + 1)))
+        break
+      case 'ArrowLeft':
+        event.preventDefault()
+        moveSlot(
+          slotKey(columns[Math.max(0, dayIndex - 1)].day, hour)
+        )
+        break
+      case 'ArrowRight':
+        event.preventDefault()
+        moveSlot(
+          slotKey(columns[Math.min(columns.length - 1, dayIndex + 1)].day, hour)
+        )
+        break
+      case 'Home':
+        event.preventDefault()
+        moveSlot(slotKey(column.day, range.startHour))
+        break
+      case 'End':
+        event.preventDefault()
+        moveSlot(slotKey(column.day, lastHour))
+        break
+      case 'Enter':
+      case ' ':
+        event.preventDefault()
+        emitSlot(column.day, hour)
+        break
+      default:
+        break
+    }
+  }
+
+  const emitSlot = (day: Date, hour: number) => {
+    onSlotClick?.(
+      combineDateTime(day, `${hour}:00`),
+      combineDateTime(day, `${hour + 1}:00`)
+    )
+  }
   const gridHeight = (range.endHour - range.startHour) * hourHeight
   const gridTemplateColumns = `${GUTTER} repeat(${days}, minmax(0, 1fr))`
   const hasAllDay = columns.some(column => column.allDay.length > 0)
@@ -97,6 +192,7 @@ export function WeekView({
           >
             <button
               type="button"
+              data-day-header={key}
               onClick={() => onDayClick?.(day)}
               aria-label={formatDate(day, locale, { dateStyle: 'full' })}
               className="flex w-full flex-col items-center gap-0.5 rounded-[var(--rt-radius-sm,0.25rem)] hover:bg-[var(--rt-color-surface-muted,#f8fafc)]"
@@ -152,7 +248,11 @@ export function WeekView({
         </div>
       )}
 
-      <div className="grid max-h-[70vh] overflow-y-auto" style={{ gridTemplateColumns }}>
+      <div
+        ref={gridRef}
+        className="grid max-h-[70vh] overflow-y-auto"
+        style={{ gridTemplateColumns }}
+      >
         <div className="relative" style={{ height: gridHeight }}>
           {ticks.slice(0, -1).map(hour => (
             <div
@@ -168,17 +268,41 @@ export function WeekView({
           ))}
         </div>
 
-        {columns.map(({ key, timed }) => (
+        {columns.map(({ day, key, timed }, dayIndex) => (
           <div
             key={key}
+            role="group"
+            aria-label={formatDate(day, locale, { dateStyle: 'full' })}
             className="relative border-l border-[var(--rt-color-border,#e2e8f0)]"
             style={{ height: gridHeight }}
           >
+            {ticks.slice(0, -1).map(hour => {
+              const slot = slotKey(day, hour)
+              const start = combineDateTime(day, `${hour}:00`)
+
+              return (
+                <button
+                  key={hour}
+                  type="button"
+                  data-slot={slot}
+                  tabIndex={slot === activeSlot ? 0 : -1}
+                  aria-label={`${formatDate(day, locale, { dateStyle: 'full' })}, ${formatTime(start, locale)}`}
+                  onClick={() => emitSlot(day, hour)}
+                  onKeyDown={event => handleSlotKeyDown(event, dayIndex, hour)}
+                  className="absolute inset-x-0 z-0 rounded-none border-0 bg-transparent hover:bg-[var(--rt-color-surface-muted,#f8fafc)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--rt-color-primary,#2563eb)]"
+                  style={{
+                    top: (hour - range.startHour) * hourHeight,
+                    height: hourHeight
+                  }}
+                />
+              )
+            })}
+
             {ticks.map(hour => (
               <div
                 key={hour}
                 aria-hidden="true"
-                className="absolute inset-x-0 border-t border-[var(--rt-color-border,#e2e8f0)]"
+                className="pointer-events-none absolute inset-x-0 border-t border-[var(--rt-color-border,#e2e8f0)]"
                 style={{ top: (hour - range.startHour) * hourHeight }}
               />
             ))}

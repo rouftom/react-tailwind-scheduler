@@ -99,6 +99,7 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `startHour` / `endHour` | plage horaire des vues semaine/jour (défaut : 0–24) |
 | `hourHeight` | hauteur d'une heure en pixels dans les vues semaine/jour (défaut : 44) |
 | `laneHeight` | hauteur d'un couloir dans la timeline (défaut : 32) |
+| `onSlotClick` | créneau d'une heure cliqué/activé dans semaine et jour |
 | `searchable` | affiche un champ de recherche dans la toolbar (défaut : `false`) |
 | `searchDebounceMs` | délai d'inactivité avant d'appliquer le filtre (défaut : 200) |
 | `onEventClick`, `onDayClick`, `onShowMore` | interaction |
@@ -138,6 +139,13 @@ testé) : il renvoie, par jour, les événements journée entière et, pour chaq
 événement horaire, `column`/`columns` plus `startMinutes`/`endMinutes` depuis le
 haut de la grille. Le rendu en pixels ne fait plus que multiplier par
 `hourHeight`.
+
+Chaque heure de chaque jour est un bouton transparent **sous** les événements :
+`onSlotClick(start, end)` reçoit l'heure cliquée (ou activée au clavier), ce qui
+donne le point d'entrée d'une création. Une seule case est tabulable :
+`↓`/`↑` d'une heure, `←`/`→` d'un jour, `Home`/`End` aux bornes de la journée,
+`Entrée`/`Espace` pour sélectionner. Les flèches restent dans la semaine
+affichée ; changer de période reste le rôle de la toolbar.
 
 ## Styling
 
