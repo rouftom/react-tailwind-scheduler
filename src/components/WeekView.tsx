@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 
 import {
@@ -36,12 +36,23 @@ export interface WeekViewProps {
   onDayClick?: (date: Date) => void
   /** Clic (ou Entrée/Espace) sur un créneau vide d'une heure. */
   onSlotClick?: (start: Date, end: Date) => void
+  /**
+   * Sélection d'une plage (glisser, ou `Maj` + flèches). Fournir ce callback
+   * active la sélection : un simple clic devient alors une plage d'une heure.
+   */
+  onRangeSelect?: (start: Date, end: Date) => void
   className?: string
 }
 
 const GUTTER = '4rem'
 
 const slotKey = (day: Date, hour: number) => `${toDateKey(day)}-${hour}`
+
+interface SlotRef {
+  dayIndex: number
+  hour: number
+  day: Date
+}
 
 /**
  * Vue semaine / jour : grille horaire, une colonne par jour.
@@ -59,6 +70,9 @@ const slotKey = (day: Date, hour: number) => `${toDateKey(day)}-${hour}`
  * parcourent la grille : `↓`/`↑` d'une heure, `←`/`→` d'un jour, `Home`/`End`
  * aux bornes de la journée. Les flèches restent dans la semaine affichée : le
  * changement de période reste l'affaire de la toolbar.
+ *
+ * Avec `onRangeSelect`, un glisser (ou `Maj` + flèches puis `Entrée`) sélectionne
+ * une plage d'heures ; un simple clic vaut alors une plage d'une heure.
  */
 export function WeekView({
   date,
@@ -73,6 +87,7 @@ export function WeekView({
   onEventDoubleClick,
   onDayClick,
   onSlotClick,
+  onRangeSelect,
   className
 }: WeekViewProps) {
   const t = useViewTranslator(locale)
@@ -95,12 +110,64 @@ export function WeekView({
 
   const gridRef = useRef<HTMLDivElement>(null)
   const keyboardNav = useRef(false)
-  const [activeSlot, setActiveSlot] = useState(() => {
-    const first = columns[0]
-    const today = columns.find(column => isSameDay(column.day, new Date()))
+  const dragging = useRef(false)
+  const suppressClick = useRef(false)
 
-    return slotKey((today ?? first).day, range.startHour)
+  const lastHour = range.endHour - 1
+  const clampHour = (value: number) =>
+    Math.min(Math.max(value, range.startHour), lastHour)
+
+  const [activeSlot, setActiveSlot] = useState(() => {
+    const today = columns.find(column => isSameDay(column.day, new Date()))
+    const first = today ?? columns[0]
+
+    return slotKey(first.day, range.startHour)
   })
+
+  const [selection, setSelection] = useState<{
+    anchor: SlotRef
+    focus: SlotRef
+  } | null>(null)
+
+  /** Référence d'une case : l'index de colonne porte le tri, `day` la date. */
+  function slotAt(dayIndex: number, hour: number): SlotRef {
+    return { dayIndex, hour, day: columns[dayIndex].day }
+  }
+
+  const commitRange = useCallback(
+    (anchor: SlotRef, focus: SlotRef) => {
+      if (!onRangeSelect) return
+
+      const [first, last] =
+        anchor.dayIndex < focus.dayIndex ||
+        (anchor.dayIndex === focus.dayIndex && anchor.hour <= focus.hour)
+          ? [anchor, focus]
+          : [focus, anchor]
+
+      // La borne de fin est exclusive : une case de 9 h vaut 9 h → 10 h.
+      onRangeSelect(
+        combineDateTime(first.day, `${first.hour}:00`),
+        combineDateTime(last.day, `${last.hour + 1}:00`)
+      )
+    },
+    [onRangeSelect]
+  )
+
+  const [firstSlot, lastSlot] = selection
+    ? selection.anchor.dayIndex < selection.focus.dayIndex ||
+      (selection.anchor.dayIndex === selection.focus.dayIndex &&
+        selection.anchor.hour <= selection.focus.hour)
+      ? [selection.anchor, selection.focus]
+      : [selection.focus, selection.anchor]
+    : [null, null]
+
+  const inSelection = (dayIndex: number, hour: number) =>
+    firstSlot !== null &&
+    lastSlot !== null &&
+    (dayIndex > firstSlot.dayIndex ||
+      (dayIndex === firstSlot.dayIndex && hour >= firstSlot.hour)) &&
+    (dayIndex < lastSlot.dayIndex ||
+      (dayIndex === lastSlot.dayIndex && hour <= lastSlot.hour))
 
   // Le focus suit la case active après une navigation clavier uniquement : un
   // re-rendu (changement d'événements) ne doit pas voler le focus.
@@ -112,58 +179,28 @@ export function WeekView({
       ?.focus()
   }, [activeSlot])
 
-  const moveSlot = (key: string) => {
-    keyboardNav.current = true
-    setActiveSlot(key)
-  }
+  // Le relâchement peut tomber hors de la grille : on écoute la fenêtre tant
+  // qu'une sélection est en cours.
+  useEffect(() => {
+    if (!selection) return
 
-  const handleSlotKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
-    dayIndex: number,
-    hour: number
-  ) => {
-    const column = columns[dayIndex]
-    const lastHour = range.endHour - 1
-    const clamp = (value: number) => Math.min(Math.max(value, range.startHour), lastHour)
+    const finish = () => {
+      if (!dragging.current) return
 
-    switch (event.key) {
-      case 'ArrowUp':
-        event.preventDefault()
-        moveSlot(slotKey(column.day, clamp(hour - 1)))
-        break
-      case 'ArrowDown':
-        event.preventDefault()
-        moveSlot(slotKey(column.day, clamp(hour + 1)))
-        break
-      case 'ArrowLeft':
-        event.preventDefault()
-        moveSlot(
-          slotKey(columns[Math.max(0, dayIndex - 1)].day, hour)
-        )
-        break
-      case 'ArrowRight':
-        event.preventDefault()
-        moveSlot(
-          slotKey(columns[Math.min(columns.length - 1, dayIndex + 1)].day, hour)
-        )
-        break
-      case 'Home':
-        event.preventDefault()
-        moveSlot(slotKey(column.day, range.startHour))
-        break
-      case 'End':
-        event.preventDefault()
-        moveSlot(slotKey(column.day, lastHour))
-        break
-      case 'Enter':
-      case ' ':
-        event.preventDefault()
-        emitSlot(column.day, hour)
-        break
-      default:
-        break
+      dragging.current = false
+      suppressClick.current = true
+      commitRange(selection.anchor, selection.focus)
+      setSelection(null)
     }
-  }
+
+    window.addEventListener('pointerup', finish)
+    window.addEventListener('pointercancel', finish)
+
+    return () => {
+      window.removeEventListener('pointerup', finish)
+      window.removeEventListener('pointercancel', finish)
+    }
+  }, [commitRange, selection])
 
   const emitSlot = (day: Date, hour: number) => {
     onSlotClick?.(
@@ -171,6 +208,63 @@ export function WeekView({
       combineDateTime(day, `${hour + 1}:00`)
     )
   }
+
+  const handleSlotKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    dayIndex: number,
+    hour: number
+  ) => {
+    const targets: Record<string, SlotRef> = {
+      ArrowUp: slotAt(dayIndex, clampHour(hour - 1)),
+      ArrowDown: slotAt(dayIndex, clampHour(hour + 1)),
+      ArrowLeft: slotAt(Math.max(0, dayIndex - 1), hour),
+      ArrowRight: slotAt(Math.min(columns.length - 1, dayIndex + 1), hour),
+      Home: slotAt(dayIndex, range.startHour),
+      End: slotAt(dayIndex, lastHour)
+    }
+
+    const next = targets[event.key]
+
+    if (next) {
+      event.preventDefault()
+      keyboardNav.current = true
+      setActiveSlot(slotKey(next.day, next.hour))
+
+      if (event.shiftKey && onRangeSelect) {
+        // `Maj` démarre la plage sur la case courante puis l'étend.
+        setSelection(current => ({
+          anchor: current?.anchor ?? slotAt(dayIndex, hour),
+          focus: next
+        }))
+      } else if (selection) {
+        setSelection(null)
+      }
+
+      return
+    }
+
+    switch (event.key) {
+      case 'Enter':
+      case ' ': {
+        event.preventDefault()
+
+        if (selection) {
+          commitRange(selection.anchor, selection.focus)
+          setSelection(null)
+          return
+        }
+
+        emitSlot(columns[dayIndex].day, hour)
+        break
+      }
+      case 'Escape':
+        setSelection(null)
+        break
+      default:
+        break
+    }
+  }
+
   const gridHeight = (range.endHour - range.startHour) * hourHeight
   const gridTemplateColumns = `${GUTTER} repeat(${days}, minmax(0, 1fr))`
   const hasAllDay = columns.some(column => column.allDay.length > 0)
@@ -254,7 +348,10 @@ export function WeekView({
 
       <div
         ref={gridRef}
-        className="grid max-h-[70vh] overflow-y-auto"
+        className={cn(
+          'grid max-h-[70vh] overflow-y-auto',
+          selection && 'select-none'
+        )}
         style={{ gridTemplateColumns }}
       >
         <div className="relative" style={{ height: gridHeight }}>
@@ -289,14 +386,44 @@ export function WeekView({
                   key={hour}
                   type="button"
                   data-slot={slot}
+                  data-selected={inSelection(dayIndex, hour) ? 'true' : undefined}
                   tabIndex={slot === activeSlot ? 0 : -1}
                   aria-label={`${formatDate(day, locale, { dateStyle: 'full' })}, ${formatTime(start, locale)}`}
-                  onClick={() => emitSlot(day, hour)}
+                  onPointerDown={() => {
+                    if (!onRangeSelect) return
+
+                    dragging.current = true
+                    suppressClick.current = false
+
+                    const current = slotAt(dayIndex, hour)
+
+                    setSelection({ anchor: current, focus: current })
+                  }}
+                  onPointerEnter={() => {
+                    if (!dragging.current) return
+
+                    setSelection(current =>
+                      current ? { ...current, focus: slotAt(dayIndex, hour) } : null
+                    )
+                  }}
+                  onClick={() => {
+                    // Un glisser a déjà validé la plage : ne pas doubler par un
+                    // créneau d'une heure.
+                    if (suppressClick.current) {
+                      suppressClick.current = false
+                      return
+                    }
+
+                    emitSlot(day, hour)
+                  }}
                   onKeyDown={event => handleSlotKeyDown(event, dayIndex, hour)}
                   className="absolute inset-x-0 z-0 rounded-none border-0 bg-transparent hover:bg-[var(--rt-color-surface-muted,#f8fafc)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--rt-color-primary,#2563eb)]"
                   style={{
                     top: (hour - range.startHour) * hourHeight,
-                    height: hourHeight
+                    height: hourHeight,
+                    backgroundColor: inSelection(dayIndex, hour)
+                      ? 'color-mix(in srgb, var(--rt-color-primary,#2563eb) 16%, transparent)'
+                      : undefined
                   }}
                 />
               )

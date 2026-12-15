@@ -215,3 +215,132 @@ describe('WeekView — créneaux', () => {
     ).toBe('Wednesday, December 16, 2026, 9:00 AM')
   })
 })
+
+describe('WeekView — sélection de plage', () => {
+  const setup = (options: {
+    onRangeSelect?: (start: Date, end: Date) => void
+    onSlotClick?: (start: Date, end: Date) => void
+  } = {}) =>
+    render(
+      <WeekView
+        date={wednesday}
+        events={events([])}
+        startHour={8}
+        endHour={14}
+        onSlotClick={options.onSlotClick}
+        onRangeSelect={options.onRangeSelect}
+      />
+    )
+
+  const slot = (key: string) =>
+    document.querySelector<HTMLButtonElement>(`[data-slot="${key}"]`)!
+
+  const drag = (from: string, to: string) => {
+    fireEvent.pointerDown(slot(from))
+    fireEvent.pointerEnter(slot(to))
+    fireEvent.pointerUp(window)
+  }
+
+  test('un glisser remonte la plage dans l’ordre', () => {
+    const ranges: string[] = []
+    setup({
+      onRangeSelect: (start, end) =>
+        ranges.push(
+          `${start.getDate()} ${start.getHours()}h→${end.getDate()} ${end.getHours()}h`
+        )
+    })
+
+    drag('2026-12-16-9', '2026-12-16-11')
+
+    expect(ranges).toEqual(['16 9h→16 12h'])
+  })
+
+  test('un glisser vers le haut reste ordonné', () => {
+    const ranges: string[] = []
+    setup({ onRangeSelect: (start, end) => ranges.push(`${start.getHours()}h→${end.getHours()}h`) })
+
+    drag('2026-12-16-11', '2026-12-16-9')
+
+    expect(ranges).toEqual(['9h→12h'])
+  })
+
+  test('un glisser peut traverser minuit', () => {
+    const ranges: string[] = []
+    setup({
+      onRangeSelect: (start, end) =>
+        ranges.push(
+          `${start.getDate()} ${start.getHours()}h→${end.getDate()} ${end.getHours()}h`
+        )
+    })
+
+    drag('2026-12-16-12', '2026-12-17-9')
+
+    expect(ranges).toEqual(['16 12h→17 10h'])
+  })
+
+  test('l’aperçu marque les cases pendant le glisser', () => {
+    setup({ onRangeSelect: () => {} })
+
+    fireEvent.pointerDown(slot('2026-12-16-9'))
+    fireEvent.pointerEnter(slot('2026-12-16-11'))
+
+    expect(slot('2026-12-16-10').dataset.selected).toBe('true')
+    expect(slot('2026-12-16-8').dataset.selected).toBeUndefined()
+
+    fireEvent.pointerUp(window)
+
+    expect(slot('2026-12-16-10').dataset.selected).toBeUndefined()
+  })
+
+  test('le clic qui suit un glisser ne déclenche pas de créneau', () => {
+    const ranges: string[] = []
+    const slots: string[] = []
+    setup({
+      onRangeSelect: () => ranges.push('range'),
+      onSlotClick: () => slots.push('slot')
+    })
+
+    drag('2026-12-16-9', '2026-12-16-10')
+    fireEvent.click(slot('2026-12-16-10'))
+    fireEvent.click(slot('2026-12-16-11'))
+
+    expect(ranges).toEqual(['range'])
+    expect(slots).toEqual(['slot'])
+  })
+
+  test('Maj + flèches étend la plage, Entrée la valide, Échap l’annule', () => {
+    const ranges: string[] = []
+    setup({
+      onRangeSelect: (start, end) => ranges.push(`${start.getHours()}h→${end.getHours()}h`)
+    })
+
+    slot('2026-12-16-9').focus()
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown', shiftKey: true })
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown', shiftKey: true })
+
+    expect(slot('2026-12-16-9').dataset.selected).toBe('true')
+    expect(slot('2026-12-16-11').dataset.selected).toBe('true')
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter' })
+    expect(ranges).toEqual(['9h→12h'])
+    expect(slot('2026-12-16-9').dataset.selected).toBeUndefined()
+
+    slot('2026-12-16-9').focus()
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown', shiftKey: true })
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+
+    expect(ranges).toEqual(['9h→12h'])
+    expect(slot('2026-12-16-10').dataset.selected).toBeUndefined()
+  })
+
+  test('sans onRangeSelect, le clic reste un créneau', () => {
+    const slots: string[] = []
+    setup({ onSlotClick: (start, end) => slots.push(`${start.getHours()}h→${end.getHours()}h`) })
+
+    fireEvent.pointerDown(slot('2026-12-16-9'))
+    fireEvent.pointerUp(window)
+    fireEvent.click(slot('2026-12-16-9'))
+
+    expect(slots).toEqual(['9h→10h'])
+  })
+})

@@ -61,6 +61,8 @@ export interface SchedulerProps {
   onDayClick?: (date: Date) => void
   /** Créneau d'une heure cliqué (ou activé au clavier) dans semaine/jour. */
   onSlotClick?: (start: Date, end: Date) => void
+  /** Plage sélectionnée au glisser dans semaine/jour (active la sélection). */
+  onRangeSelect?: (start: Date, end: Date) => void
   onShowMore?: (date: Date, events: NormalizedEvent[]) => void
   className?: string
 }
@@ -100,6 +102,7 @@ export function Scheduler({
   onDayClick,
   onShowMore,
   onSlotClick,
+  onRangeSelect,
   className
 }: SchedulerProps) {
   const translator = useMemo(
@@ -222,6 +225,7 @@ export function Scheduler({
             onEventDoubleClick={onEventDoubleClick}
             onDayClick={onDayClick}
             onSlotClick={onSlotClick}
+            onRangeSelect={onRangeSelect}
           />
         ) : null}
       </section>

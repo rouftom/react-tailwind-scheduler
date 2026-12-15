@@ -101,6 +101,7 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `laneHeight` | hauteur d'un couloir dans la timeline (défaut : 32) |
 | `onEventDoubleClick` | double-clic sur un événement (le clic simple est aussi émis) |
 | `onSlotClick` | créneau d'une heure cliqué/activé dans semaine et jour |
+| `onRangeSelect` | plage glissée dans semaine/jour (active la sélection) |
 | `searchable` | affiche un champ de recherche dans la toolbar (défaut : `false`) |
 | `searchDebounceMs` | délai d'inactivité avant d'appliquer le filtre (défaut : 200) |
 | `onEventClick`, `onDayClick`, `onShowMore` | interaction |
@@ -248,7 +249,28 @@ RTL), `PageUp`/`PageDown` changent de mois, `Entrée`/`Espace` sélectionnent.
 - `onDayClick` sur les numéros de jour (mois, en-têtes semaine, timeline).
 - `onSlotClick(start, end)` sur chaque heure des vues semaine/jour.
 
-Reste à faire : sélection de plage, drag-move, resize, dialogue de création.
+### Sélection de plage
+
+Fournir `onRangeSelect` active la sélection dans les vues semaine et jour :
+
+```tsx
+<Scheduler events={events} onRangeSelect={(start, end) => openDialog(start, end)} />
+```
+
+- **glisser** d'une case à l'autre : `off(pointerup)` à l'extérieur de la grille
+  valide quand même, un `pointercancel` aussi ;
+- `Maj` + flèches étend la plage depuis la case active, `Entrée` la valide,
+  `Échap` l'annule ;
+- la plage est **ordonnée** (glisser de bas en haut ou de droite à gauche donne
+  le même intervalle) et peut traverser minuit ;
+- granularité d'une heure : `9 h → 11 h` couvre 9 h → 12 h (borne de fin
+  exclusive) ;
+- tant que `onRangeSelect` est fourni, un simple clic vaut une plage d'une
+  heure et le clic qui suit un glisser n'émet pas `onSlotClick` — les deux
+  callbacks ne se déclenchent jamais en double.
+
+L'aperçu (cases teintées) utilise `color-mix()` sur `--rt-color-primary`, sans
+couleur codée en dur. Restent : drag-move, resize, dialogue de création.
 
 ## Recherche
 
