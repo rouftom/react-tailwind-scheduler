@@ -1,0 +1,176 @@
+import { useMemo } from 'react'
+
+import {
+  addDays,
+  addMonths,
+  cn,
+  createTranslator,
+  isRtl,
+  TranslatorContext,
+  useControllableState
+} from '@rouftomb/core'
+import type { MessageOverrides, WeekStartsOn } from '@rouftomb/core'
+
+import { normalizeEvents, parseDateInput } from '../normalize'
+import type { DateInput, EventInput, NormalizedEvent } from '../types'
+import { implementedViews, isImplementedView } from '../views'
+import type { SchedulerView } from '../views'
+import { MonthView } from './MonthView'
+import { SchedulerToolbar } from './Toolbar'
+
+export interface SchedulerProps {
+  /** Événements à afficher ; `normalizeEvents` s'applique avant le rendu. */
+  events: EventInput[]
+  /** Code de langue (`fr`, `fr-CA`, `zh_Hans`…). Défaut : `en`. */
+  locale?: string
+  /** Surcharges de libellés, fusionnées avec le dictionnaire de la locale. */
+  messages?: MessageOverrides
+  /** Date affichée (mode contrôlé). */
+  date?: DateInput
+  /** Date initiale (mode non contrôlé). Défaut : aujourd'hui. */
+  defaultDate?: DateInput
+  onDateChange?: (date: Date) => void
+  /** Vue affichée (mode contrôlé). */
+  view?: SchedulerView
+  /** Vue initiale (mode non contrôlé). Défaut : `month`. */
+  defaultView?: SchedulerView
+  onViewChange?: (view: SchedulerView) => void
+  /** Vues proposées dans le sélecteur. Défaut : les vues implémentées. */
+  views?: readonly SchedulerView[]
+  weekStartsOn?: WeekStartsOn
+  maxEventsPerDay?: number
+  defaultDurationMinutes?: number
+  onEventClick?: (event: NormalizedEvent) => void
+  onDayClick?: (date: Date) => void
+  onShowMore?: (date: Date, events: NormalizedEvent[]) => void
+  className?: string
+}
+
+/**
+ * Calendrier Tailwind.
+ *
+ * Le composant est contrôlable (`date`/`view` + callbacks) ou autonome
+ * (`defaultDate`/`defaultView`). Les événements passent systématiquement par
+ * `normalizeEvents` : une entrée invalide est écartée, jamais rendue de travers.
+ *
+ * L'hôte doit scanner `dist/` avec Tailwind et injecter les tokens
+ * (`tokensToCssText()`), ou définir les variables `--rt-*` lui-même.
+ */
+export function Scheduler({
+  events,
+  locale = 'en',
+  messages,
+  date,
+  defaultDate,
+  onDateChange,
+  view,
+  defaultView = 'month',
+  onViewChange,
+  views = implementedViews,
+  weekStartsOn = 1,
+  maxEventsPerDay = 3,
+  defaultDurationMinutes = 60,
+  onEventClick,
+  onDayClick,
+  onShowMore,
+  className
+}: SchedulerProps) {
+  const translator = useMemo(
+    () => createTranslator(locale, messages),
+    [locale, messages]
+  )
+
+  const normalized = useMemo(
+    () => normalizeEvents(events, { defaultDurationMinutes }).events,
+    [events, defaultDurationMinutes]
+  )
+
+  // Une date par défaut invalide retombe sur aujourd'hui plutôt que de casser
+  // le premier rendu.
+  const fallbackDate = useMemo(
+    () => (defaultDate ? (parseDateInput(defaultDate) ?? new Date()) : new Date()),
+    [defaultDate]
+  )
+
+  const [currentDate, setCurrentDate] = useControllableState<Date>({
+    value: date ? (parseDateInput(date) ?? undefined) : undefined,
+    defaultValue: fallbackDate,
+    onChange: onDateChange
+  })
+
+  const [currentView, setCurrentView] = useControllableState<SchedulerView>({
+    value: view,
+    defaultValue: defaultView,
+    onChange: onViewChange
+  })
+
+  const availableViews = useMemo(() => {
+    const filtered = views.filter(isImplementedView)
+
+    return filtered.length > 0 ? filtered : implementedViews
+  }, [views])
+
+  const handleNavigate = (direction: -1 | 0 | 1) => {
+    if (direction === 0) {
+      setCurrentDate(new Date())
+      return
+    }
+
+    setCurrentDate(previous => shiftDate(previous, currentView, direction))
+  }
+
+  return (
+    <TranslatorContext.Provider value={translator}>
+      <section
+        dir={isRtl(locale) ? 'rtl' : undefined}
+        data-view={currentView}
+        className={cn(
+          'flex flex-col gap-2 font-[var(--rt-font-sans,ui-sans-serif)]',
+          'text-[var(--rt-color-foreground,#0f172a)]',
+          className
+        )}
+      >
+        <SchedulerToolbar
+          date={currentDate}
+          view={currentView}
+          views={availableViews}
+          locale={locale}
+          weekStartsOn={weekStartsOn}
+          onNavigate={handleNavigate}
+          onViewChange={setCurrentView}
+        />
+
+        {currentView === 'month' ? (
+          <MonthView
+            date={currentDate}
+            events={normalized}
+            locale={locale}
+            weekStartsOn={weekStartsOn}
+            maxEventsPerDay={maxEventsPerDay}
+            onEventClick={onEventClick}
+            onDayClick={onDayClick}
+            onShowMore={onShowMore}
+          />
+        ) : null}
+      </section>
+    </TranslatorContext.Provider>
+  )
+}
+
+/** Décalage de la période affichée selon la vue. */
+export function shiftDate(
+  date: Date,
+  view: SchedulerView,
+  direction: -1 | 1
+): Date {
+  switch (view) {
+    case 'week':
+      return addDays(date, direction * 7)
+    case 'day':
+      return addDays(date, direction)
+    case 'month':
+    case 'timeline':
+    default:
+      return addMonths(date, direction)
+  }
+}
