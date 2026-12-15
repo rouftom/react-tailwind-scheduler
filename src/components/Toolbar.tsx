@@ -1,4 +1,5 @@
 import {
+  addDays,
   cn,
   endOfWeek,
   formatDate,
@@ -18,6 +19,8 @@ export interface SchedulerToolbarProps {
   views?: readonly SchedulerView[]
   locale?: string
   weekStartsOn?: WeekStartsOn
+  /** Nombre de jours couverts par le titre en vue agenda. Défaut : 7. */
+  agendaDays?: number
   /** `-1` précédent, `0` aujourd'hui, `1` suivant. */
   onNavigate?: (direction: -1 | 0 | 1) => void
   /** Date choisie dans le sélecteur ; sans callback, le sélecteur est masqué. */
@@ -33,7 +36,7 @@ export interface SchedulerToolbarProps {
  * En-tête du scheduler : titre de la période, navigation et sélecteur de vue.
  *
  * Le titre suit la vue (`décembre 2026`, `14 – 20 déc. 2026`, `mardi 15
- * décembre 2026`) et les libellés viennent du traducteur courant. Le sélecteur
+ * décembre 2026`, `15 – 21 déc. 2026` en agenda) et les libellés viennent du traducteur courant. Le sélecteur
  * de date n'apparaît que si `onDateChange` est fourni : sans callback il ne
  * pourrait rien faire.
  */
@@ -43,6 +46,7 @@ export function SchedulerToolbar({
   views = ['month'],
   locale,
   weekStartsOn = 1,
+  agendaDays = 7,
   onNavigate,
   onDateChange,
   searchValue = '',
@@ -92,7 +96,7 @@ export function SchedulerToolbar({
         aria-live="polite"
         className="order-first w-full text-base font-semibold sm:order-none sm:w-auto"
       >
-        {getViewTitle(view, date, locale, weekStartsOn)}
+        {getViewTitle(view, date, locale, weekStartsOn, agendaDays)}
       </h2>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -110,7 +114,7 @@ export function SchedulerToolbar({
         {views.length > 1 && (
           <div
             role="group"
-            aria-label={t('month')}
+            aria-label={t('viewSwitcher')}
             className="flex items-center gap-1 rounded-[var(--rt-radius-md,0.5rem)] border border-[var(--rt-color-border,#e2e8f0)] p-0.5"
           >
           {views.map(option => (
@@ -161,11 +165,19 @@ export function getViewTitle(
   view: SchedulerView,
   date: Date,
   locale?: string,
-  weekStartsOn: WeekStartsOn = 1
+  weekStartsOn: WeekStartsOn = 1,
+  agendaDays = 7
 ): string {
   switch (view) {
     case 'day':
       return formatDate(date, locale, { dateStyle: 'full' })
+    case 'agenda': {
+      if (agendaDays <= 1) return formatDate(date, locale, { dateStyle: 'full' })
+
+      const last = addDays(date, agendaDays - 1)
+
+      return `${formatDate(date, locale, { day: 'numeric', month: 'short' })} – ${formatDate(last, locale, { day: 'numeric', month: 'short', year: 'numeric' })}`
+    }
     case 'week':
     case 'timeline': {
       const start = startOfWeek(date, weekStartsOn)

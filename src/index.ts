@@ -6,6 +6,9 @@ export {
   sortEvents
 } from './normalize'
 
+export { buildAgenda } from './agenda'
+export type { AgendaDay, AgendaOptions } from './agenda'
+
 export {
   eventMatchesQuery,
   filterEvents,
@@ -24,6 +27,8 @@ export { MonthView } from './components/MonthView'
 export type { MonthViewProps } from './components/MonthView'
 export { WeekView } from './components/WeekView'
 export type { WeekViewProps } from './components/WeekView'
+export { AgendaView } from './components/AgendaView'
+export type { AgendaViewProps } from './components/AgendaView'
 export { TimelineView } from './components/TimelineView'
 export type { TimelineViewProps } from './components/TimelineView'
 export { Scheduler, shiftDate } from './components/Scheduler'

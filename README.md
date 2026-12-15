@@ -1,7 +1,7 @@
 # @rouftomb/scheduler
 
 Calendrier React pour Tailwind, sans dépendance MUI. **État actuel** : modèle
-d'événements, layout des chevauchements, les **quatre vues** (mois, semaine,
+d'événements, layout des chevauchements, les **cinq vues** (mois, semaine,
 jour, timeline) et la toolbar — voir `PLAN.md`, Phase 2.
 
 ```bash
@@ -91,7 +91,7 @@ import { Scheduler } from '@rouftomb/scheduler'
 |---|---|
 | `events` | `EventInput[]`, normalisés avant rendu (les entrées invalides sont écartées) |
 | `date` / `defaultDate` | mode contrôlé / non contrôlé (défaut : aujourd'hui) |
-| `view` / `defaultView` | `month`, `week`, `day`, `timeline` |
+| `view` / `defaultView` | `month`, `week`, `day`, `timeline`, `agenda` |
 | `views` | vues proposées dans le sélecteur — filtrées sur celles réellement rendues |
 | `locale` / `messages` | langue (`fr-FR` → `fr`) et surcharges de libellés |
 | `weekStartsOn` | `1` (lundi, défaut) ou `0` (dimanche) |
@@ -99,6 +99,7 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `startHour` / `endHour` | plage horaire des vues semaine/jour (défaut : 0–24) |
 | `hourHeight` | hauteur d'une heure en pixels dans les vues semaine/jour (défaut : 44) |
 | `laneHeight` | hauteur d'un couloir dans la timeline (défaut : 32) |
+| `agendaDays` | nombre de jours listés par la vue agenda (défaut : 7) |
 | `onEventDoubleClick` | double-clic sur un événement (le clic simple est aussi émis) |
 | `onSlotClick` | créneau d'une heure cliqué/activé dans semaine et jour |
 | `onRangeSelect` | plage glissée dans semaine/jour (active la sélection) |
@@ -106,7 +107,7 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `searchDebounceMs` | délai d'inactivité avant d'appliquer le filtre (défaut : 200) |
 | `onEventClick`, `onDayClick`, `onShowMore` | interaction |
 
-`MonthView`, `WeekView`, `TimelineView` et `SchedulerToolbar` sont aussi
+`MonthView`, `WeekView`, `TimelineView`, `AgendaView` et `SchedulerToolbar` sont aussi
 exportés séparément si tu veux composer ton propre en-tête. Montées seules,
 chacune déduit ses libellés de sa prop `locale` ; sous `<Scheduler>`, le
 traducteur (locale + surcharges `messages`) du parent l'emporte.
@@ -219,7 +220,7 @@ Les vues semaine et jour exposent les heures comme des cases tabulables
 bornes, `Entrée`/`Espace` pour sélectionner. Le sélecteur de date suit le même
 modèle (flèches inversées en RTL) et referme sur `Échap`.
 
-Un audit `axe-core` tourne sur les quatre vues, l'état vide, le « +n », le
+Un audit `axe-core` tourne sur les vues, l'état vide, le « +n », le
 sélecteur ouvert et une vue arabe (`src/__tests__/a11y.test.tsx`). La règle
 `color-contrast` y est désactivée : happy-dom ne calcule pas de mise en page ; les
 couleurs viennent des tokens `--rt-*`, testés dans `@rouftomb/core`.
@@ -240,9 +241,30 @@ modal : `Échap` ou un clic extérieur le referme, et le focus revient au bouton
 une seule case est tabulable, les flèches déplacent le curseur (inversées en
 RTL), `PageUp`/`PageDown` changent de mois, `Entrée`/`Espace` sélectionnent.
 
+## Vue agenda
+
+`AgendaView` liste les événements de plusieurs jours à la suite, groupés par
+journée — la vue qui reste lisible sur petit écran, sans grille horizontale.
+
+```tsx
+<Scheduler events={events} defaultView="agenda" agendaDays={7} />
+```
+
+- `days` (`agendaDays` sur `Scheduler`) : nombre de jours listés, 7 par défaut ;
+- `includeEmptyDays` : garder les journées sans événement (défaut `false`) ;
+- un événement est rattaché au **premier** jour de la fenêtre qu'il touche : une
+  astreinte commencée la veille apparaît sur le premier jour affiché, un
+  événement multi-jours uniquement sur son jour de début ;
+- la journée entière passe avant les événements horaires ; le calcul est isolé
+  dans `buildAgenda(events, date, options)` (exporté et testé) ;
+- `onEventClick` et `onDayClick` fonctionnent comme dans les autres vues.
+
+Le titre de la toolbar couvre la période (`15 – 21 déc. 2026`) et la navigation
+avance de `days` jours.
+
 ## Interaction
 
-- `onEventClick` / `onEventDoubleClick` sur les événements des quatre vues. Un
+- `onEventClick` / `onEventDoubleClick` sur les événements de toutes les vues. Un
   double-clic émet **aussi** le clic simple (pas de temporisation qui
   retarderait la sélection) : l'appelant décide, par exemple en ouvrant
   l'éditeur sur le double-clic seulement.

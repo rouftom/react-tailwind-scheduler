@@ -17,6 +17,7 @@ import { filterEvents } from '../search'
 import type { DateInput, EventInput, NormalizedEvent } from '../types'
 import { implementedViews, isImplementedView } from '../views'
 import type { SchedulerView } from '../views'
+import { AgendaView } from './AgendaView'
 import { MonthView } from './MonthView'
 import { TimelineView } from './TimelineView'
 import { WeekView } from './WeekView'
@@ -50,6 +51,8 @@ export interface SchedulerProps {
   hourHeight?: number
   /** Hauteur d'un couloir dans la timeline. */
   laneHeight?: number
+  /** Nombre de jours listés par la vue agenda. Défaut : 7. */
+  agendaDays?: number
   /** Ajoute un champ de recherche dans la toolbar. Défaut : `false`. */
   searchable?: boolean
   /** Délai d'inactivité avant d'appliquer le filtre (ms). Défaut : 200. */
@@ -94,6 +97,7 @@ export function Scheduler({
   endHour = 24,
   hourHeight = 44,
   laneHeight = 32,
+  agendaDays = 7,
   searchable = false,
   searchDebounceMs = 200,
   defaultDurationMinutes = 60,
@@ -176,6 +180,7 @@ export function Scheduler({
           views={availableViews}
           locale={locale}
           weekStartsOn={weekStartsOn}
+          agendaDays={agendaDays}
           onNavigate={handleNavigate}
           onDateChange={setCurrentDate}
           searchValue={searchable ? query : undefined}
@@ -195,6 +200,17 @@ export function Scheduler({
             onDayClick={onDayClick}
             onShowMore={onShowMore}
             onMonthChange={setCurrentDate}
+          />
+        ) : null}
+
+        {currentView === 'agenda' ? (
+          <AgendaView
+            date={currentDate}
+            events={visible}
+            locale={locale}
+            days={agendaDays}
+            onEventClick={onEventClick}
+            onDayClick={onDayClick}
           />
         ) : null}
 
@@ -242,6 +258,7 @@ export function shiftDate(
   switch (view) {
     case 'week':
     case 'timeline':
+    case 'agenda':
       return addDays(date, direction * 7)
     case 'day':
       return addDays(date, direction)

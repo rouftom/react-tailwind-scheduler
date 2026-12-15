@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 
+import { AgendaView } from '../components/AgendaView'
 import { EventEditorDialog } from '../components/EventEditorDialog'
 import { MonthView } from '../components/MonthView'
 import { Scheduler } from '../components/Scheduler'
@@ -69,6 +70,14 @@ describe('audit axe', () => {
         events={events}
         searchable
       />
+    )
+
+    expect(await audit(container)).toEqual([])
+  })
+
+  test('vue agenda', async () => {
+    const { container } = render(
+      <AgendaView date={date} events={events} days={3} includeEmptyDays />
     )
 
     expect(await audit(container)).toEqual([])
