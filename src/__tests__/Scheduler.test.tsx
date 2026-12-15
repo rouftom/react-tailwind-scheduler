@@ -96,6 +96,49 @@ describe('Scheduler', () => {
     expect(screen.getByRole('heading').textContent).toContain('–')
   })
 
+  test('remonte les déplacements et redimensionnements de la semaine', () => {
+    const moves: string[] = []
+    const resizes: string[] = []
+
+    render(
+      <Scheduler
+        defaultDate={december}
+        defaultView="week"
+        events={[
+          {
+            id: 'a',
+            title: 'Consultation',
+            start: '2026-12-15T09:00:00',
+            end: '2026-12-15T10:00:00'
+          }
+        ]}
+        startHour={8}
+        endHour={18}
+        onEventMove={(_event, range) =>
+          moves.push(`${range.start.getHours()}→${range.end.getHours()}`)
+        }
+        onEventResize={(_event, range) =>
+          resizes.push(`${range.start.getHours()}→${range.end.getHours()}`)
+        }
+      />
+    )
+
+    const event = document.querySelector('[data-event="a"]') as HTMLElement
+
+    fireEvent.pointerDown(event, { clientX: 0, clientY: 0 })
+    fireEvent.pointerEnter(document.querySelector('[data-slot="2026-12-16-14"]')!)
+    fireEvent.pointerUp(window)
+
+    const handle = document.querySelector('[data-resize="a"]') as HTMLElement
+
+    fireEvent.pointerDown(handle, { clientX: 0, clientY: 0 })
+    fireEvent.pointerEnter(document.querySelector('[data-slot="2026-12-15-12"]')!)
+    fireEvent.pointerUp(window)
+
+    expect(moves).toEqual(['14→15'])
+    expect(resizes).toEqual(['9→13'])
+  })
+
   test('bascule en agenda et liste la période', () => {
     render(
       <Scheduler

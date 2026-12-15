@@ -12,6 +12,7 @@ import {
 } from '@rouftomb/core'
 import type { MessageOverrides, WeekStartsOn } from '@rouftomb/core'
 
+import type { EventRange } from '../drag'
 import { normalizeEvents, parseDateInput } from '../normalize'
 import { filterEvents } from '../search'
 import type { DateInput, EventInput, NormalizedEvent } from '../types'
@@ -66,6 +67,10 @@ export interface SchedulerProps {
   onSlotClick?: (start: Date, end: Date) => void
   /** Plage sélectionnée au glisser dans semaine/jour (active la sélection). */
   onRangeSelect?: (start: Date, end: Date) => void
+  /** Événement déplacé au glisser dans semaine/jour (durée conservée). */
+  onEventMove?: (event: NormalizedEvent, range: EventRange) => void
+  /** Événement redimensionné par sa poignée basse dans semaine/jour. */
+  onEventResize?: (event: NormalizedEvent, range: EventRange) => void
   onShowMore?: (date: Date, events: NormalizedEvent[]) => void
   className?: string
 }
@@ -107,6 +112,8 @@ export function Scheduler({
   onShowMore,
   onSlotClick,
   onRangeSelect,
+  onEventMove,
+  onEventResize,
   className
 }: SchedulerProps) {
   const translator = useMemo(
@@ -242,6 +249,8 @@ export function Scheduler({
             onDayClick={onDayClick}
             onSlotClick={onSlotClick}
             onRangeSelect={onRangeSelect}
+            onEventMove={onEventMove}
+            onEventResize={onEventResize}
           />
         ) : null}
       </section>

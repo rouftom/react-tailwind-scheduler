@@ -7,6 +7,8 @@ export {
 } from './normalize'
 
 export { buildAgenda } from './agenda'
+export { moveEventRange, resizeEventRange } from './drag'
+export type { EventRange } from './drag'
 export type { AgendaDay, AgendaOptions } from './agenda'
 
 export {

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 
 import {
   cn,
@@ -14,6 +14,8 @@ import type { WeekStartsOn } from '@rouftomb/core'
 
 import { useViewTranslator } from '../i18n'
 
+import { moveEventRange, resizeEventRange } from '../drag'
+import type { EventRange } from '../drag'
 import type { NormalizedEvent } from '../types'
 import { buildWeekLayout, getHourTicks, resolveHourRange } from '../week'
 
@@ -41,6 +43,10 @@ export interface WeekViewProps {
    * active la sélection : un simple clic devient alors une plage d'une heure.
    */
   onRangeSelect?: (start: Date, end: Date) => void
+  /** Événement déplacé au glisser (jour et heure d'une case). */
+  onEventMove?: (event: NormalizedEvent, range: EventRange) => void
+  /** Événement redimensionné par sa poignée basse. */
+  onEventResize?: (event: NormalizedEvent, range: EventRange) => void
   className?: string
 }
 
@@ -52,6 +58,17 @@ interface SlotRef {
   dayIndex: number
   hour: number
   day: Date
+}
+
+interface DragState {
+  mode: 'move' | 'resize'
+  event: NormalizedEvent
+  start: Date
+  end: Date
+  /** Case survolée pendant le glisser ; `null` tant que rien n'a bougé. */
+  target: SlotRef | null
+  originX: number
+  originY: number
 }
 
 /**
@@ -73,6 +90,12 @@ interface SlotRef {
  *
  * Avec `onRangeSelect`, un glisser (ou `Maj` + flèches puis `Entrée`) sélectionne
  * une plage d'heures ; un simple clic vaut alors une plage d'une heure.
+ *
+ * `onEventMove` et `onEventResize` rendent les événements manipulables au
+ * pointeur : glisser le corps déplace l'événement (durée conservée), glisser la
+ * poignée basse change l'heure de fin. Le pas est l'heure de la grille ; un
+ * clic sans déplacement reste un clic. Le clavier passe par l'éditeur
+ * (`onEventDoubleClick`) plutôt que par un glisser inaccessible.
  */
 export function WeekView({
   date,
@@ -88,6 +111,8 @@ export function WeekView({
   onDayClick,
   onSlotClick,
   onRangeSelect,
+  onEventMove,
+  onEventResize,
   className
 }: WeekViewProps) {
   const t = useViewTranslator(locale)
@@ -110,8 +135,13 @@ export function WeekView({
 
   const gridRef = useRef<HTMLDivElement>(null)
   const keyboardNav = useRef(false)
-  const dragging = useRef(false)
+  const rangeDragging = useRef(false)
+  const eventDragging = useRef(false)
   const suppressClick = useRef(false)
+  const suppressEventClick = useRef(false)
+  const [moving, setMoving] = useState(false)
+
+  const [drag, setDrag] = useState<DragState | null>(null)
 
   const lastHour = range.endHour - 1
   const clampHour = (value: number) =>
@@ -169,6 +199,12 @@ export function WeekView({
     (dayIndex < lastSlot.dayIndex ||
       (dayIndex === lastSlot.dayIndex && hour <= lastSlot.hour))
 
+  const isDragTarget = (dayIndex: number, hour: number) =>
+    drag?.target !== null &&
+    drag?.target !== undefined &&
+    drag.target.dayIndex === dayIndex &&
+    drag.target.hour === hour
+
   // Le focus suit la case active après une navigation clavier uniquement : un
   // re-rendu (changement d'événements) ne doit pas voler le focus.
   useEffect(() => {
@@ -185,9 +221,9 @@ export function WeekView({
     if (!selection) return
 
     const finish = () => {
-      if (!dragging.current) return
+      if (!rangeDragging.current) return
 
-      dragging.current = false
+      rangeDragging.current = false
       suppressClick.current = true
       commitRange(selection.anchor, selection.focus)
       setSelection(null)
@@ -201,6 +237,82 @@ export function WeekView({
       window.removeEventListener('pointercancel', finish)
     }
   }, [commitRange, selection])
+
+  // Même principe pour le déplacement/redimensionnement : le relâchement peut
+  // tomber hors de la grille, on écoute la fenêtre tant qu'un glisser est actif.
+  useEffect(() => {
+    if (!drag) return
+
+    const finish = (cancel: boolean) => {
+      if (!eventDragging.current) return
+
+      eventDragging.current = false
+      const current = drag
+      const target = current.target
+
+      if (!cancel && target) {
+        suppressEventClick.current = true
+
+        const range =
+          current.mode === 'move'
+            ? moveEventRange(current.start, current.end, target.day, target.hour)
+            : resizeEventRange(current.start, target.day, target.hour)
+
+        if (range) {
+          if (current.mode === 'move') onEventMove?.(current.event, range)
+          else onEventResize?.(current.event, range)
+        }
+      }
+
+      setDrag(null)
+      setMoving(false)
+    }
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!eventDragging.current || moving) return
+
+      if (
+        Math.abs(event.clientX - drag.originX) > 4 ||
+        Math.abs(event.clientY - drag.originY) > 4
+      ) {
+        setMoving(true)
+      }
+    }
+
+    const onPointerUp = () => finish(false)
+    const onPointerCancel = () => finish(true)
+
+    window.addEventListener('pointermove', onPointerMove)
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerCancel)
+
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerCancel)
+    }
+  }, [drag, moving, onEventMove, onEventResize])
+
+  const startEventDrag = (
+    pointerEvent: ReactPointerEvent,
+    mode: DragState['mode'],
+    event: NormalizedEvent
+  ) => {
+    if (mode === 'move' && !onEventMove) return
+    if (mode === 'resize' && !onEventResize) return
+
+    eventDragging.current = true
+    suppressEventClick.current = false
+    setDrag({
+      mode,
+      event,
+      start: event.start,
+      end: event.end,
+      target: null,
+      originX: pointerEvent.clientX,
+      originY: pointerEvent.clientY
+    })
+  }
 
   const emitSlot = (day: Date, hour: number) => {
     onSlotClick?.(
@@ -350,7 +462,7 @@ export function WeekView({
         ref={gridRef}
         className={cn(
           'grid max-h-[70vh] overflow-y-auto',
-          selection && 'select-none'
+          (selection || drag) && 'select-none'
         )}
         style={{ gridTemplateColumns }}
       >
@@ -387,12 +499,15 @@ export function WeekView({
                   type="button"
                   data-slot={slot}
                   data-selected={inSelection(dayIndex, hour) ? 'true' : undefined}
+                  data-drag-target={
+                    isDragTarget(dayIndex, hour) ? 'true' : undefined
+                  }
                   tabIndex={slot === activeSlot ? 0 : -1}
                   aria-label={`${formatDate(day, locale, { dateStyle: 'full' })}, ${formatTime(start, locale)}`}
                   onPointerDown={() => {
                     if (!onRangeSelect) return
 
-                    dragging.current = true
+                    rangeDragging.current = true
                     suppressClick.current = false
 
                     const current = slotAt(dayIndex, hour)
@@ -400,11 +515,20 @@ export function WeekView({
                     setSelection({ anchor: current, focus: current })
                   }}
                   onPointerEnter={() => {
-                    if (!dragging.current) return
+                    if (rangeDragging.current) {
+                      setSelection(current =>
+                        current
+                          ? { ...current, focus: slotAt(dayIndex, hour) }
+                          : null
+                      )
+                      return
+                    }
 
-                    setSelection(current =>
-                      current ? { ...current, focus: slotAt(dayIndex, hour) } : null
-                    )
+                    if (eventDragging.current) {
+                      const target = slotAt(dayIndex, hour)
+
+                      setDrag(current => (current ? { ...current, target } : null))
+                    }
                   }}
                   onClick={() => {
                     // Un glisser a déjà validé la plage : ne pas doubler par un
@@ -421,9 +545,11 @@ export function WeekView({
                   style={{
                     top: (hour - range.startHour) * hourHeight,
                     height: hourHeight,
-                    backgroundColor: inSelection(dayIndex, hour)
-                      ? 'color-mix(in srgb, var(--rt-color-primary,#2563eb) 16%, transparent)'
-                      : undefined
+                    backgroundColor: isDragTarget(dayIndex, hour)
+                      ? 'color-mix(in srgb, var(--rt-color-primary,#2563eb) 28%, transparent)'
+                      : inSelection(dayIndex, hour)
+                        ? 'color-mix(in srgb, var(--rt-color-primary,#2563eb) 16%, transparent)'
+                        : undefined
                   }}
                 />
               )
@@ -439,34 +565,87 @@ export function WeekView({
             ))}
 
             {timed.map(
-              ({ event, column, columns: columnsCount, startMinutes, endMinutes }) => (
-                <button
-                  key={`${String(event.id)}-${startMinutes}`}
-                  type="button"
-                  title={event.title}
-                  onClick={() => onEventClick?.(event)}
-                  onDoubleClick={() => onEventDoubleClick?.(event)}
-                  className="absolute z-10 overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 py-0.5 text-left text-xs shadow-sm hover:bg-[var(--rt-color-border,#e2e8f0)]"
-                  style={{
-                    top: (startMinutes / 60) * hourHeight,
-                    height: Math.max(
-                      ((endMinutes - startMinutes) / 60) * hourHeight,
-                      18
-                    ),
-                    borderLeftColor:
-                      event.color ?? 'var(--rt-color-primary,#2563eb)',
-                    left: `${(column / columnsCount) * 100}%`,
-                    width: `${100 / columnsCount}%`
-                  }}
-                >
-                  <span className="flex items-center gap-1">
-                    <span className="shrink-0 tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
-                      {formatTime(event.start, locale)}
-                    </span>
-                    <span className="truncate font-medium">{event.title}</span>
-                  </span>
-                </button>
-              )
+              ({ event, column, columns: columnsCount, startMinutes, endMinutes }) => {
+                const height = Math.max(
+                  ((endMinutes - startMinutes) / 60) * hourHeight,
+                  18
+                )
+                const top = (startMinutes / 60) * hourHeight
+                const left = `${(column / columnsCount) * 100}%`
+                const width = `${100 / columnsCount}%`
+                // Un événement à cheval sur deux jours n'est ni déplacé ni
+                // redimensionné : sa géométrie ne décrit qu'une portion.
+                const sameDay =
+                  isSameDay(event.start, day) && isSameDay(event.end, day)
+                const dragBlocked = drag !== null && moving
+
+                return (
+                  <Fragment key={`${String(event.id)}-${startMinutes}`}>
+                    <button
+                      type="button"
+                      data-event={String(event.id)}
+                      title={event.title}
+                      onPointerDown={
+                        sameDay && onEventMove
+                          ? pointerEvent =>
+                              startEventDrag(pointerEvent, 'move', event)
+                          : undefined
+                      }
+                      onClick={() => {
+                        if (suppressEventClick.current) {
+                          suppressEventClick.current = false
+                          return
+                        }
+
+                        onEventClick?.(event)
+                      }}
+                      onDoubleClick={() => onEventDoubleClick?.(event)}
+                      className={cn(
+                        'absolute z-10 overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 py-0.5 text-left text-xs shadow-sm hover:bg-[var(--rt-color-border,#e2e8f0)]',
+                        sameDay && onEventMove && 'cursor-grab touch-none',
+                        drag?.event === event && drag.mode === 'move' && 'opacity-60',
+                        dragBlocked && 'pointer-events-none'
+                      )}
+                      style={{
+                        top,
+                        height,
+                        borderLeftColor:
+                          event.color ?? 'var(--rt-color-primary,#2563eb)',
+                        left,
+                        width
+                      }}
+                    >
+                      <span className="flex items-center gap-1">
+                        <span className="shrink-0 tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
+                          {formatTime(event.start, locale)}
+                        </span>
+                        <span className="truncate font-medium">{event.title}</span>
+                      </span>
+                    </button>
+
+                    {sameDay && onEventResize ? (
+                      <div
+                        aria-hidden="true"
+                        data-resize={String(event.id)}
+                        onPointerDown={pointerEvent => {
+                          pointerEvent.stopPropagation()
+                          startEventDrag(pointerEvent, 'resize', event)
+                        }}
+                        className={cn(
+                          'absolute z-20 cursor-ns-resize touch-none',
+                          dragBlocked && 'pointer-events-none'
+                        )}
+                        style={{
+                          top: top + height - 6,
+                          height: 6,
+                          left,
+                          width
+                        }}
+                      />
+                    ) : null}
+                  </Fragment>
+                )
+              }
             )}
           </div>
         ))}

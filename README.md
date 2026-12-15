@@ -103,6 +103,8 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `onEventDoubleClick` | double-clic sur un événement (le clic simple est aussi émis) |
 | `onSlotClick` | créneau d'une heure cliqué/activé dans semaine et jour |
 | `onRangeSelect` | plage glissée dans semaine/jour (active la sélection) |
+| `onEventMove` | événement déplacé au glisser dans semaine/jour |
+| `onEventResize` | événement redimensionné par sa poignée basse |
 | `searchable` | affiche un champ de recherche dans la toolbar (défaut : `false`) |
 | `searchDebounceMs` | délai d'inactivité avant d'appliquer le filtre (défaut : 200) |
 | `onEventClick`, `onDayClick`, `onShowMore` | interaction |
@@ -270,6 +272,35 @@ avance de `days` jours.
   l'éditeur sur le double-clic seulement.
 - `onDayClick` sur les numéros de jour (mois, en-têtes semaine, timeline).
 - `onSlotClick(start, end)` sur chaque heure des vues semaine/jour.
+
+### Déplacement et redimensionnement
+
+Fournir `onEventMove` (glisser le corps) ou `onEventResize` (poignée basse)
+rend les événements horaires manipulables :
+
+```tsx
+<Scheduler
+  events={items}
+  onEventMove={(event, { start, end }) => update(event.id, { start, end })}
+  onEventResize={(event, { start, end }) => update(event.id, { start, end })}
+/>
+```
+
+- le pas est **l'heure de la grille** ; `moveEventRange` conserve la durée et les
+  minutes de départ (`09:30` déplacé sur 14 h devient `14:30`), `resizeEventRange`
+  termine l'événement à la fin de la case survolée ;
+- le calcul est isolé dans `moveEventRange` / `resizeEventRange` (exportés et
+  testés), sans lecture de mise en page : pas de `getBoundingClientRect`, donc
+  même comportement en RTL et sous conteneur défilant ;
+- un **clic sans déplacement** reste un clic (`onEventClick`), et le clic qui
+  suit un glisser est neutralisé ; un événement à cheval sur minuit n'est ni
+  déplacé ni redimensionné (sa géométrie ne décrit qu'une portion de journée) ;
+- le clavier ne passe pas par le glisser : `onEventDoubleClick` ouvre l'éditeur
+  où les heures se saisissent au clavier (`EventEditorDialog`) ;
+- sous un glisser actif, les événements passent en `pointer-events: none` après
+  4 px pour laisser le pointeur atteindre les cases, et la case visée est
+  teintée ; la durée reste en millisecondes, les changements d'heure d'été
+  peuvent donc la décaler d'une heure (cas rare, documenté).
 
 ### Sélection de plage
 
