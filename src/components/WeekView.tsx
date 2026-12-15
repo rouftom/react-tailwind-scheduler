@@ -13,6 +13,8 @@ import {
 import type { WeekStartsOn } from '@rouftomb/core'
 
 import { useViewTranslator } from '../i18n'
+import { isDeleteKey } from '../keys'
+import type { RenderEvent } from '../slots'
 
 import { moveEventRange, resizeEventRange } from '../drag'
 import type { EventRange } from '../drag'
@@ -34,6 +36,10 @@ export interface WeekViewProps {
   onEventClick?: (event: NormalizedEvent) => void
   /** Double-clic sur un événement (le clic simple est aussi émis). */
   onEventDoubleClick?: (event: NormalizedEvent) => void
+  /** `Suppr`/`Retour arrière` sur un événement ayant le focus. */
+  onEventDelete?: (event: NormalizedEvent) => void
+  /** Contenu personnalisé d'un événement (le bouton et ses interactions restent gérés). */
+  renderEvent?: RenderEvent
   /** Clic sur l'en-tête d'un jour. */
   onDayClick?: (date: Date) => void
   /** Clic (ou Entrée/Espace) sur un créneau vide d'une heure. */
@@ -108,6 +114,8 @@ export function WeekView({
   hourHeight = 44,
   onEventClick,
   onEventDoubleClick,
+  onEventDelete,
+  renderEvent,
   onDayClick,
   onSlotClick,
   onRangeSelect,
@@ -444,13 +452,19 @@ export function WeekView({
                   title={event.title}
                   onClick={() => onEventClick?.(event)}
                   onDoubleClick={() => onEventDoubleClick?.(event)}
+                  onKeyDown={keyEvent => {
+                    if (!onEventDelete || !isDeleteKey(keyEvent)) return
+
+                    keyEvent.preventDefault()
+                    onEventDelete(event)
+                  }}
                   className="truncate rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 py-0.5 text-left text-xs hover:bg-[var(--rt-color-border,#e2e8f0)]"
                   style={{
                     borderLeftColor:
                       event.color ?? 'var(--rt-color-primary,#2563eb)'
                   }}
                 >
-                  {event.title}
+                  {renderEvent ? renderEvent(event, 'week') : event.title}
                 </button>
               ))}
             </div>
@@ -600,6 +614,12 @@ export function WeekView({
                         onEventClick?.(event)
                       }}
                       onDoubleClick={() => onEventDoubleClick?.(event)}
+                      onKeyDown={keyEvent => {
+                        if (!onEventDelete || !isDeleteKey(keyEvent)) return
+
+                        keyEvent.preventDefault()
+                        onEventDelete(event)
+                      }}
                       className={cn(
                         'absolute z-10 overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 py-0.5 text-left text-xs shadow-sm hover:bg-[var(--rt-color-border,#e2e8f0)]',
                         sameDay && onEventMove && 'cursor-grab touch-none',
@@ -615,12 +635,16 @@ export function WeekView({
                         width
                       }}
                     >
-                      <span className="flex items-center gap-1">
-                        <span className="shrink-0 tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
-                          {formatTime(event.start, locale)}
+                      {renderEvent ? (
+                        renderEvent(event, 'week')
+                      ) : (
+                        <span className="flex items-center gap-1">
+                          <span className="shrink-0 tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
+                            {formatTime(event.start, locale)}
+                          </span>
+                          <span className="truncate font-medium">{event.title}</span>
                         </span>
-                        <span className="truncate font-medium">{event.title}</span>
-                      </span>
+                      )}
                     </button>
 
                     {sameDay && onEventResize ? (

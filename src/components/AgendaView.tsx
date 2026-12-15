@@ -4,6 +4,8 @@ import { cn, formatDate, isToday } from '@rouftomb/core'
 
 import { buildAgenda } from '../agenda'
 import { useViewTranslator } from '../i18n'
+import { isDeleteKey } from '../keys'
+import type { RenderEvent } from '../slots'
 import type { NormalizedEvent } from '../types'
 
 export interface AgendaViewProps {
@@ -16,6 +18,10 @@ export interface AgendaViewProps {
   /** Garder les jours vides. Défaut : `false`. */
   includeEmptyDays?: boolean
   onEventClick?: (event: NormalizedEvent) => void
+  /** `Suppr`/`Retour arrière` sur un événement ayant le focus. */
+  onEventDelete?: (event: NormalizedEvent) => void
+  /** Contenu personnalisé d'un événement (le bouton et ses interactions restent gérés). */
+  renderEvent?: RenderEvent
   /** Clic (ou Entrée/Espace) sur l'en-tête d'un jour. */
   onDayClick?: (date: Date) => void
   className?: string
@@ -36,6 +42,8 @@ export function AgendaView({
   days = 7,
   includeEmptyDays = false,
   onEventClick,
+  onEventDelete,
+  renderEvent,
   onDayClick,
   className
 }: AgendaViewProps) {
@@ -95,21 +103,35 @@ export function AgendaView({
                     type="button"
                     title={event.title}
                     onClick={() => onEventClick?.(event)}
+                    onKeyDown={keyEvent => {
+                      if (!onEventDelete || !isDeleteKey(keyEvent)) return
+
+                      keyEvent.preventDefault()
+                      onEventDelete(event)
+                    }}
                     className="flex w-full items-center gap-2 rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-2 py-1 text-left text-sm hover:bg-[var(--rt-color-border,#e2e8f0)]"
                     style={{
                       borderLeftColor:
                         event.color ?? 'var(--rt-color-primary,#2563eb)'
                     }}
                   >
-                    <span className="w-16 shrink-0 text-xs tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
-                      {event.allDay ? t('allDay') : formatDate(event.start, locale, { timeStyle: 'short' })}
-                    </span>
-                    <span className="truncate font-medium">{event.title}</span>
-                    {event.groupLabel ? (
-                      <span className="ml-auto shrink-0 truncate text-xs text-[var(--rt-color-foreground-muted,#64748b)]">
-                        {event.groupLabel}
-                      </span>
-                    ) : null}
+                    {renderEvent ? (
+                      renderEvent(event, 'agenda')
+                    ) : (
+                      <>
+                        <span className="w-16 shrink-0 text-xs tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
+                          {event.allDay
+                            ? t('allDay')
+                            : formatDate(event.start, locale, { timeStyle: 'short' })}
+                        </span>
+                        <span className="truncate font-medium">{event.title}</span>
+                        {event.groupLabel ? (
+                          <span className="ml-auto shrink-0 truncate text-xs text-[var(--rt-color-foreground-muted,#64748b)]">
+                            {event.groupLabel}
+                          </span>
+                        ) : null}
+                      </>
+                    )}
                   </button>
                 </li>
               ))}

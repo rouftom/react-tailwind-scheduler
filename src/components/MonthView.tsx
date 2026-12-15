@@ -21,7 +21,9 @@ import {
 import type { WeekStartsOn } from '@rouftomb/core'
 
 import { useViewTranslator } from '../i18n'
+import { isDeleteKey } from '../keys'
 import { groupEventsByDay } from '../layout'
+import type { RenderEvent } from '../slots'
 import type { NormalizedEvent } from '../types'
 
 export interface MonthViewProps {
@@ -35,6 +37,10 @@ export interface MonthViewProps {
   onEventClick?: (event: NormalizedEvent) => void
   /** Double-clic sur un événement (le clic simple est aussi émis). */
   onEventDoubleClick?: (event: NormalizedEvent) => void
+  /** `Suppr`/`Retour arrière` sur un événement ayant le focus. */
+  onEventDelete?: (event: NormalizedEvent) => void
+  /** Contenu personnalisé d'un événement (le bouton et ses interactions restent gérés). */
+  renderEvent?: RenderEvent
   /** Clic (ou Entrée/Espace au clavier) sur le numéro du jour. */
   onDayClick?: (date: Date) => void
   /** Remplace le comportement par défaut du « +n » (qui retombe sur `onDayClick`). */
@@ -73,6 +79,8 @@ export function MonthView({
   maxEventsPerDay = 3,
   onEventClick,
   onEventDoubleClick,
+  onEventDelete,
+  renderEvent,
   onDayClick,
   onShowMore,
   onMonthChange,
@@ -250,6 +258,12 @@ export function MonthView({
                           type="button"
                           onClick={() => onEventClick?.(event)}
                           onDoubleClick={() => onEventDoubleClick?.(event)}
+                          onKeyDown={keyEvent => {
+                            if (!onEventDelete || !isDeleteKey(keyEvent)) return
+
+                            keyEvent.preventDefault()
+                            onEventDelete(event)
+                          }}
                           title={event.title}
                           className={cn(
                             'flex w-full items-center gap-1 truncate rounded-[var(--rt-radius-sm,0.25rem)] border-l-2',
@@ -261,7 +275,9 @@ export function MonthView({
                               event.color ?? 'var(--rt-color-primary,#2563eb)'
                           }}
                         >
-                          {event.allDay ? (
+                          {renderEvent ? (
+                            renderEvent(event, 'month')
+                          ) : event.allDay ? (
                             <span className="truncate font-medium">
                               {event.title}
                             </span>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 
 import {
   addDays,
@@ -15,6 +16,7 @@ import type { MessageOverrides, WeekStartsOn } from '@rouftomb/core'
 import type { EventRange } from '../drag'
 import { normalizeEvents, parseDateInput } from '../normalize'
 import { filterEvents } from '../search'
+import type { RenderEvent } from '../slots'
 import type { DateInput, EventInput, NormalizedEvent } from '../types'
 import { implementedViews, isImplementedView } from '../views'
 import type { SchedulerView } from '../views'
@@ -62,6 +64,10 @@ export interface SchedulerProps {
   onEventClick?: (event: NormalizedEvent) => void
   /** Double-clic sur un événement, pour ouvrir un éditeur par exemple. */
   onEventDoubleClick?: (event: NormalizedEvent) => void
+  /** `Suppr`/`Retour arrière` sur un événement ayant le focus. */
+  onEventDelete?: (event: NormalizedEvent) => void
+  /** Contenu personnalisé d'un événement, dans le bouton de chaque vue. */
+  renderEvent?: RenderEvent
   onDayClick?: (date: Date) => void
   /** Créneau d'une heure cliqué (ou activé au clavier) dans semaine/jour. */
   onSlotClick?: (start: Date, end: Date) => void
@@ -72,6 +78,8 @@ export interface SchedulerProps {
   /** Événement redimensionné par sa poignée basse dans semaine/jour. */
   onEventResize?: (event: NormalizedEvent, range: EventRange) => void
   onShowMore?: (date: Date, events: NormalizedEvent[]) => void
+  /** Contenu ajouté à la fin de la toolbar. */
+  toolbarExtra?: ReactNode
   className?: string
 }
 
@@ -108,8 +116,11 @@ export function Scheduler({
   defaultDurationMinutes = 60,
   onEventClick,
   onEventDoubleClick,
+  onEventDelete,
+  renderEvent,
   onDayClick,
   onShowMore,
+  toolbarExtra,
   onSlotClick,
   onRangeSelect,
   onEventMove,
@@ -193,6 +204,7 @@ export function Scheduler({
           searchValue={searchable ? query : undefined}
           onSearchChange={searchable ? setQuery : undefined}
           onViewChange={setCurrentView}
+          extra={toolbarExtra}
         />
 
         {currentView === 'month' ? (
@@ -204,6 +216,8 @@ export function Scheduler({
             maxEventsPerDay={maxEventsPerDay}
             onEventClick={onEventClick}
             onEventDoubleClick={onEventDoubleClick}
+            onEventDelete={onEventDelete}
+            renderEvent={renderEvent}
             onDayClick={onDayClick}
             onShowMore={onShowMore}
             onMonthChange={setCurrentDate}
@@ -217,6 +231,8 @@ export function Scheduler({
             locale={locale}
             days={agendaDays}
             onEventClick={onEventClick}
+            onEventDelete={onEventDelete}
+            renderEvent={renderEvent}
             onDayClick={onDayClick}
           />
         ) : null}
@@ -230,6 +246,8 @@ export function Scheduler({
             laneHeight={laneHeight}
             onEventClick={onEventClick}
             onEventDoubleClick={onEventDoubleClick}
+            onEventDelete={onEventDelete}
+            renderEvent={renderEvent}
             onDayClick={onDayClick}
           />
         ) : null}
@@ -246,6 +264,8 @@ export function Scheduler({
             hourHeight={hourHeight}
             onEventClick={onEventClick}
             onEventDoubleClick={onEventDoubleClick}
+            onEventDelete={onEventDelete}
+            renderEvent={renderEvent}
             onDayClick={onDayClick}
             onSlotClick={onSlotClick}
             onRangeSelect={onRangeSelect}

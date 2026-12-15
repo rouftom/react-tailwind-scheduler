@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import {
   addDays,
   cn,
@@ -29,6 +31,8 @@ export interface SchedulerToolbarProps {
   searchValue?: string
   onSearchChange?: (value: string) => void
   onViewChange?: (view: SchedulerView) => void
+  /** Contenu ajouté à la fin de la barre (boutons propres à l'application). */
+  extra?: ReactNode
   className?: string
 }
 
@@ -52,6 +56,7 @@ export function SchedulerToolbar({
   searchValue = '',
   onSearchChange,
   onViewChange,
+  extra,
   className
 }: SchedulerToolbarProps) {
   const t = useViewTranslator(locale)
@@ -135,6 +140,8 @@ export function SchedulerToolbar({
             ))}
           </div>
         )}
+
+        {extra}
       </div>
     </div>
   )

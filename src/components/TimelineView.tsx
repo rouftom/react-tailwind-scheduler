@@ -9,6 +9,8 @@ import {
 import type { WeekStartsOn } from '@rouftomb/core'
 
 import { useViewTranslator } from '../i18n'
+import { isDeleteKey } from '../keys'
+import type { RenderEvent } from '../slots'
 
 import {
   buildTimelineLayout,
@@ -27,6 +29,10 @@ export interface TimelineViewProps {
   onEventClick?: (event: NormalizedEvent) => void
   /** Double-clic sur un événement (le clic simple est aussi émis). */
   onEventDoubleClick?: (event: NormalizedEvent) => void
+  /** `Suppr`/`Retour arrière` sur un événement ayant le focus. */
+  onEventDelete?: (event: NormalizedEvent) => void
+  /** Contenu personnalisé d'un événement (le bouton et ses interactions restent gérés). */
+  renderEvent?: RenderEvent
   onDayClick?: (date: Date) => void
   className?: string
 }
@@ -49,6 +55,8 @@ export function TimelineView({
   laneHeight = 32,
   onEventClick,
   onEventDoubleClick,
+  onEventDelete,
+  renderEvent,
   onDayClick,
   className
 }: TimelineViewProps) {
@@ -150,6 +158,12 @@ export function TimelineView({
                   }
                   onClick={() => onEventClick?.(event)}
                   onDoubleClick={() => onEventDoubleClick?.(event)}
+                  onKeyDown={keyEvent => {
+                    if (!onEventDelete || !isDeleteKey(keyEvent)) return
+
+                    keyEvent.preventDefault()
+                    onEventDelete(event)
+                  }}
                   className="absolute overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 text-left text-xs shadow-sm hover:bg-[var(--rt-color-border,#e2e8f0)]"
                   style={{
                     left: `${startRatio * 100}%`,
@@ -160,7 +174,11 @@ export function TimelineView({
                       event.color ?? 'var(--rt-color-primary,#2563eb)'
                   }}
                 >
-                  <span className="truncate font-medium">{event.title}</span>
+                  {renderEvent ? (
+                    renderEvent(event, 'timeline')
+                  ) : (
+                    <span className="truncate font-medium">{event.title}</span>
+                  )}
                 </button>
               ))}
             </div>

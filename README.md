@@ -104,6 +104,9 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `onSlotClick` | créneau d'une heure cliqué/activé dans semaine et jour |
 | `onRangeSelect` | plage glissée dans semaine/jour (active la sélection) |
 | `onEventMove` | événement déplacé au glisser dans semaine/jour |
+| `onEventDelete` | `Suppr`/`Retour arrière` sur un événement ayant le focus |
+| `renderEvent` | rendu personnalisé du contenu d'un événement |
+| `toolbarExtra` | contenu ajouté à la fin de la toolbar |
 | `onEventResize` | événement redimensionné par sa poignée basse |
 | `searchable` | affiche un champ de recherche dans la toolbar (défaut : `false`) |
 | `searchDebounceMs` | délai d'inactivité avant d'appliquer le filtre (défaut : 200) |
@@ -323,7 +326,8 @@ Fournir `onRangeSelect` active la sélection dans les vues semaine et jour :
   callbacks ne se déclenchent jamais en double.
 
 L'aperçu (cases teintées) utilise `color-mix()` sur `--rt-color-primary`, sans
-couleur codée en dur. Restent : drag-move et resize.
+couleur codée en dur. Le déplacement et le redimensionnement sont décrits plus
+haut ; la suppression au clavier passe par `onEventDelete`.
 
 ## Dialogue de création / édition
 
@@ -359,6 +363,47 @@ const [editor, setEditor] = useState(null)
 - `onSubmit` reçoit `{ title, start, end, allDay }` en `Date` et **ne ferme
   pas** le dialogue : l'appelant referme, ou affiche une erreur métier ;
 - `toDateTimeInputValue(date)` est exporté (`yyyy-MM-ddTHH:mm` en heure locale).
+
+### Suppression au clavier
+
+`onEventDelete` est appelé sur `Suppr` ou `Retour arrière` (sans modificateur)
+quand un bouton d'événement a le focus. Le composant ne supprime rien lui-même :
+l'application décide (confirmation, mutation, annulation).
+
+Les interactions sont complètes : clic, double-clic, sélection de plage,
+déplacement, redimensionnement et suppression au clavier.
+
+## Slots et personnalisation
+
+Deux points d'extension, sans réimplémenter les interactions :
+
+```tsx
+<Scheduler
+  events={items}
+  toolbarExtra={<button onClick={exportIcs}>Exporter</button>}
+  renderEvent={(event, view) =>
+    view === 'month' ? (
+      <span className="font-medium">{event.title}</span>
+    ) : (
+      <span>{event.title}</span>
+    )
+  }
+  onEventDelete={event => remove(event.id)}
+/>
+```
+
+- `renderEvent(event, view)` remplace le **contenu** du bouton d'événement
+  (heure + titre par défaut, titre seul en journée entière) dans les quatre
+  vues ; le bouton, son titre accessible, le clic, le double-clic, la
+  suppression au clavier et le glisser restent gérés par le composant. La vue
+  est passée pour adapter la densité (`month` est plus compact que `week`).
+- `toolbarExtra` ajoute du contenu à la fin de la toolbar native (bouton
+  d'export, filtre, sélecteur de fuseau…) sans remplacer la navigation, le
+  sélecteur de date ni la recherche.
+
+Le remplacement complet de la toolbar ou du dialogue reste possible en
+composant les briques exportées (`SchedulerToolbar`, vues, `EventEditorDialog`)
+plutôt qu'en surchargeant `Scheduler`.
 
 ## Recherche
 
