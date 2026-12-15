@@ -28,6 +28,11 @@ export { TimelineView } from './components/TimelineView'
 export type { TimelineViewProps } from './components/TimelineView'
 export { Scheduler, shiftDate } from './components/Scheduler'
 export { DatePickerPopover } from './components/DatePickerPopover'
+export { EventEditorDialog, toDateTimeInputValue } from './components/EventEditorDialog'
+export type {
+  EventDraft,
+  EventEditorDialogProps
+} from './components/EventEditorDialog'
 export type { DatePickerPopoverProps } from './components/DatePickerPopover'
 export type { SchedulerProps } from './components/Scheduler'
 export { getViewTitle, SchedulerToolbar } from './components/Toolbar'

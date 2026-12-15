@@ -270,7 +270,42 @@ Fournir `onRangeSelect` active la sélection dans les vues semaine et jour :
   callbacks ne se déclenchent jamais en double.
 
 L'aperçu (cases teintées) utilise `color-mix()` sur `--rt-color-primary`, sans
-couleur codée en dur. Restent : drag-move, resize, dialogue de création.
+couleur codée en dur. Restent : drag-move et resize.
+
+## Dialogue de création / édition
+
+`EventEditorDialog` est autonome : `Scheduler` ne le monte pas, l'application
+décide quand l'ouvrir — c'est ce qui permet d'y brancher une vraie mutation.
+
+```tsx
+const [editor, setEditor] = useState(null)
+
+<Scheduler
+  events={items}
+  onRangeSelect={(start, end) => setEditor({ range: { start, end } })}
+  onEventDoubleClick={event => setEditor({ event })}
+/>
+
+<EventEditorDialog
+  open={editor !== null}
+  event={editor?.event ?? null}
+  defaultRange={editor?.range ?? null}
+  locale="fr-FR"
+  onCancel={() => setEditor(null)}
+  onSubmit={draft => {
+    /* créer ou mettre à jour, puis setEditor(null) */
+  }}
+/>
+```
+
+- `<dialog>` **natif** + `showModal()` : piège de focus, fond inerte et `Échap`
+  viennent du navigateur — pas de Radix, pas de CSS externe ; repli sur
+  l'attribut `open` quand `showModal` n'existe pas (SSR, tests) ;
+- champs : titre, début, fin (`datetime-local`), journée entière ;
+- validation : titre non vide, fin ≥ début, messages traduits et `role="alert"` ;
+- `onSubmit` reçoit `{ title, start, end, allDay }` en `Date` et **ne ferme
+  pas** le dialogue : l'appelant referme, ou affiche une erreur métier ;
+- `toDateTimeInputValue(date)` est exporté (`yyyy-MM-ddTHH:mm` en heure locale).
 
 ## Recherche
 

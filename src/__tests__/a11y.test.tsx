@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 
+import { EventEditorDialog } from '../components/EventEditorDialog'
 import { MonthView } from '../components/MonthView'
 import { Scheduler } from '../components/Scheduler'
 import { TimelineView } from '../components/TimelineView'
@@ -87,6 +88,22 @@ describe('audit axe', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Choose a date' }))
+
+    expect(await audit(container)).toEqual([])
+  })
+
+  test('dialogue de création ouvert', async () => {
+    const { container } = render(
+      <EventEditorDialog
+        open
+        defaultRange={{
+          start: new Date(2026, 11, 16, 9, 0),
+          end: new Date(2026, 11, 16, 10, 0)
+        }}
+        onSubmit={() => {}}
+        onCancel={() => {}}
+      />
+    )
 
     expect(await audit(container)).toEqual([])
   })
