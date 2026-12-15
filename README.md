@@ -93,7 +93,7 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `date` / `defaultDate` | mode contrôlé / non contrôlé (défaut : aujourd'hui) |
 | `view` / `defaultView` | `month` (seule implémentée) ; `week`, `day`, `timeline` à venir |
 | `views` | vues proposées dans le sélecteur — filtrées sur celles réellement rendues |
-| `locale` / `messages` | langue (`fr-CA` → `fr`) et surcharges de libellés |
+| `locale` / `messages` | langue (`fr-FR` → `fr`) et surcharges de libellés |
 | `weekStartsOn` | `1` (lundi, défaut) ou `0` (dimanche) |
 | `maxEventsPerDay` | événements visibles par cellule avant le « +n » (défaut : 3) |
 | `onEventClick`, `onDayClick`, `onShowMore` | interaction |

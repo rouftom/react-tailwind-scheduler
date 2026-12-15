@@ -21,7 +21,7 @@ import { SchedulerToolbar } from './Toolbar'
 export interface SchedulerProps {
   /** Événements à afficher ; `normalizeEvents` s'applique avant le rendu. */
   events: EventInput[]
-  /** Code de langue (`fr`, `fr-CA`, `zh_Hans`…). Défaut : `en`. */
+  /** Code de langue (`fr`, `fr-FR`, `zh_Hans`…). Défaut : `en`. */
   locale?: string
   /** Surcharges de libellés, fusionnées avec le dictionnaire de la locale. */
   messages?: MessageOverrides
