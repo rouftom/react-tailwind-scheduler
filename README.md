@@ -99,6 +99,8 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `startHour` / `endHour` | plage horaire des vues semaine/jour (défaut : 0–24) |
 | `hourHeight` | hauteur d'une heure en pixels dans les vues semaine/jour (défaut : 44) |
 | `laneHeight` | hauteur d'un couloir dans la timeline (défaut : 32) |
+| `searchable` | affiche un champ de recherche dans la toolbar (défaut : `false`) |
+| `searchDebounceMs` | délai d'inactivité avant d'appliquer le filtre (défaut : 200) |
 | `onEventClick`, `onDayClick`, `onShowMore` | interaction |
 
 `MonthView`, `WeekView`, `TimelineView` et `SchedulerToolbar` sont aussi
@@ -221,3 +223,18 @@ aux vues (début de semaine, libellés `Intl`, tokens `--rt-*`). Il n'est pas
 modal : `Échap` ou un clic extérieur le referme, et le focus revient au bouton ;
 une seule case est tabulable, les flèches déplacent le curseur (inversées en
 RTL), `PageUp`/`PageDown` changent de mois, `Entrée`/`Espace` sélectionnent.
+
+## Recherche
+
+`searchable` ajoute un champ dans la toolbar ; le filtrage s'applique à toutes
+les vues après un délai d'inactivité (`searchDebounceMs`) :
+
+```tsx
+<Scheduler events={events} searchable searchDebounceMs={200} />
+```
+
+`filterEvents(events, query)` (exporté) indexe le titre, `groupLabel` et `user`,
+ignore accents et casse — `medecin` trouve « Médecin », `DINER` trouve « Dîner ».
+Une requête vide renvoie **le même tableau**, donc les vues ne recalculent pas
+leur layout. La saisie elle-même n'est pas retardée : le champ reste contrôlé,
+seul le filtre attend (`useDebouncedValue` dans `@rouftomb/core`).

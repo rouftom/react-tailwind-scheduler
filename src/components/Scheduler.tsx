@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
 import {
   addDays,
@@ -7,11 +7,13 @@ import {
   createTranslator,
   isRtl,
   TranslatorContext,
-  useControllableState
+  useControllableState,
+  useDebouncedValue
 } from '@rouftomb/core'
 import type { MessageOverrides, WeekStartsOn } from '@rouftomb/core'
 
 import { normalizeEvents, parseDateInput } from '../normalize'
+import { filterEvents } from '../search'
 import type { DateInput, EventInput, NormalizedEvent } from '../types'
 import { implementedViews, isImplementedView } from '../views'
 import type { SchedulerView } from '../views'
@@ -48,6 +50,10 @@ export interface SchedulerProps {
   hourHeight?: number
   /** Hauteur d'un couloir dans la timeline. */
   laneHeight?: number
+  /** Ajoute un champ de recherche dans la toolbar. Défaut : `false`. */
+  searchable?: boolean
+  /** Délai d'inactivité avant d'appliquer le filtre (ms). Défaut : 200. */
+  searchDebounceMs?: number
   defaultDurationMinutes?: number
   onEventClick?: (event: NormalizedEvent) => void
   onDayClick?: (date: Date) => void
@@ -82,6 +88,8 @@ export function Scheduler({
   endHour = 24,
   hourHeight = 44,
   laneHeight = 32,
+  searchable = false,
+  searchDebounceMs = 200,
   defaultDurationMinutes = 60,
   onEventClick,
   onDayClick,
@@ -110,6 +118,16 @@ export function Scheduler({
     defaultValue: fallbackDate,
     onChange: onDateChange
   })
+
+  const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query, searchDebounceMs)
+
+  // La liste filtrée alimente les vues ; une requête vide renvoie la même
+  // référence, donc les `useMemo` des vues ne recalculent pas.
+  const visible = useMemo(
+    () => filterEvents(normalized, debouncedQuery),
+    [normalized, debouncedQuery]
+  )
 
   const [currentView, setCurrentView] = useControllableState<SchedulerView>({
     value: view,
@@ -151,13 +169,15 @@ export function Scheduler({
           weekStartsOn={weekStartsOn}
           onNavigate={handleNavigate}
           onDateChange={setCurrentDate}
+          searchValue={searchable ? query : undefined}
+          onSearchChange={searchable ? setQuery : undefined}
           onViewChange={setCurrentView}
         />
 
         {currentView === 'month' ? (
           <MonthView
             date={currentDate}
-            events={normalized}
+            events={visible}
             locale={locale}
             weekStartsOn={weekStartsOn}
             maxEventsPerDay={maxEventsPerDay}
@@ -171,7 +191,7 @@ export function Scheduler({
         {currentView === 'timeline' ? (
           <TimelineView
             date={currentDate}
-            events={normalized}
+            events={visible}
             locale={locale}
             weekStartsOn={weekStartsOn}
             laneHeight={laneHeight}
@@ -183,7 +203,7 @@ export function Scheduler({
         {currentView === 'week' || currentView === 'day' ? (
           <WeekView
             date={currentDate}
-            events={normalized}
+            events={visible}
             locale={locale}
             weekStartsOn={weekStartsOn}
             days={currentView === 'day' ? 1 : 7}

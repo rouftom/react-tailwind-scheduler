@@ -22,6 +22,9 @@ export interface SchedulerToolbarProps {
   onNavigate?: (direction: -1 | 0 | 1) => void
   /** Date choisie dans le sélecteur ; sans callback, le sélecteur est masqué. */
   onDateChange?: (date: Date) => void
+  /** Texte de recherche contrôlé ; sans callback, le champ est masqué. */
+  searchValue?: string
+  onSearchChange?: (value: string) => void
   onViewChange?: (view: SchedulerView) => void
   className?: string
 }
@@ -42,6 +45,8 @@ export function SchedulerToolbar({
   weekStartsOn = 1,
   onNavigate,
   onDateChange,
+  searchValue = '',
+  onSearchChange,
   onViewChange,
   className
 }: SchedulerToolbarProps) {
@@ -90,12 +95,24 @@ export function SchedulerToolbar({
         {getViewTitle(view, date, locale, weekStartsOn)}
       </h2>
 
-      {views.length > 1 && (
-        <div
-          role="group"
-          aria-label={t('month')}
-          className="flex items-center gap-1 rounded-[var(--rt-radius-md,0.5rem)] border border-[var(--rt-color-border,#e2e8f0)] p-0.5"
-        >
+      <div className="flex flex-wrap items-center gap-2">
+        {onSearchChange ? (
+          <input
+            type="search"
+            value={searchValue}
+            onChange={event => onSearchChange(event.target.value)}
+            placeholder={t('search')}
+            aria-label={t('search')}
+            className="w-40 rounded-[var(--rt-radius-md,0.5rem)] border border-[var(--rt-color-border,#e2e8f0)] bg-[var(--rt-color-surface,#ffffff)] px-2 py-1 text-sm placeholder:text-[var(--rt-color-foreground-muted,#64748b)]"
+          />
+        ) : null}
+
+        {views.length > 1 && (
+          <div
+            role="group"
+            aria-label={t('month')}
+            className="flex items-center gap-1 rounded-[var(--rt-radius-md,0.5rem)] border border-[var(--rt-color-border,#e2e8f0)] p-0.5"
+          >
           {views.map(option => (
             <button
               key={option}
@@ -111,9 +128,10 @@ export function SchedulerToolbar({
             >
               {t(option)}
             </button>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

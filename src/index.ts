@@ -7,6 +7,13 @@ export {
 } from './normalize'
 
 export {
+  eventMatchesQuery,
+  filterEvents,
+  foldForSearch,
+  getEventSearchText
+} from './search'
+
+export {
   getEventDays,
   groupEventsByDay,
   layoutOverlaps
