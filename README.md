@@ -213,9 +213,15 @@ Une seule case mois est dans l'ordre de tabulation (*roving tabindex*), puis :
 sa date courante. Montée seule sans ce callback, la vue ne change pas de mois au
 clavier — elle ne peut pas décider à la place de l'appelant.
 
-Les vues semaine et timeline restent des boutons dans l'ordre de tabulation
-naturel (événements et en-têtes) ; la navigation par flèches dans la grille
-horaire n'est pas encore implémentée.
+Les vues semaine et jour exposent les heures comme des cases tabulables
+(*roving tabindex*) : `↓`/`↑` d'une heure, `←`/`→` d'un jour, `Home`/`End` aux
+bornes, `Entrée`/`Espace` pour sélectionner. Le sélecteur de date suit le même
+modèle (flèches inversées en RTL) et referme sur `Échap`.
+
+Un audit `axe-core` tourne sur les quatre vues, l'état vide, le « +n », le
+sélecteur ouvert et une vue arabe (`src/__tests__/a11y.test.tsx`). La règle
+`color-contrast` y est désactivée : happy-dom ne calcule pas de mise en page ; les
+couleurs viennent des tokens `--rt-*`, testés dans `@rouftomb/core`.
 
 ## Sélecteur de date
 
