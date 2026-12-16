@@ -1,8 +1,6 @@
 export {
-  fromLegacyEvent,
   normalizeEvents,
   parseDateInput,
-  parseLegacyHour,
   sortEvents
 } from './normalize'
 
@@ -82,7 +80,6 @@ export type {
   EventAttendee,
   EventId,
   EventInput,
-  LegacyEvent,
   NormalizeIssue,
   NormalizeIssueReason,
   NormalizeOptions,

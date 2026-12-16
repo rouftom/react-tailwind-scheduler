@@ -51,7 +51,7 @@
   `agendaDays` règle le nombre de jours listés (7 par défaut), `includeEmptyDays`
   garde les journées vides, un événement multi-jours n'apparaît que sur son jour de
   début et la journée entière passe avant les événements horaires. La toolbar
-  couvre la période (`15 – 21 déc. 2026`) et la navigation avance de la fenêtre.
+  couvre la période (`15 - 21 déc. 2026`) et la navigation avance de la fenêtre.
   `view`/`defaultView` acceptent `agenda` ; la vue rejoint les vues par défaut.
   Nouvelle clé i18n `viewSwitcher` dans les huit langues (nom accessible du groupe
   de boutons de vue).
@@ -79,7 +79,7 @@
 - 7f3ddaf: Sélecteur de date dans la toolbar : `DatePickerPopover` (bouton calendrier +
   panneau mois), monté par `SchedulerToolbar` dès que `onDateChange` est fourni et
   câblé par `Scheduler` sur sa date courante. La grille réutilise `getMonthMatrix`
-  de `@rouftomb/core` — pas de `react-day-picker` ni de feuille de style externe.
+  de `@rouftomb/core` - pas de `react-day-picker` ni de feuille de style externe.
   Panneau non modal : `Échap` et clic extérieur le referment avec retour du focus,
   *roving tabindex*, flèches (inversées en RTL), `Home`/`End`,
   `PageUp`/`PageDown`, `Entrée`/`Espace`. Nouvelle clé i18n `selectDate` dans les
@@ -100,29 +100,25 @@
   prop `onMonthChange` (câblée par `Scheduler`), `Entrée`/`Espace` pour activer le
   jour. Les lignes de la grille sont désormais de vraies `row` et aujourd'hui est
   marqué `aria-current="date"` au lieu d'un `aria-selected` trompeur.
-- b4409ed: Documentation de migration v2 → v3 : tableau de correspondance
-  `react-mui-scheduler` 2.x → `@rouftomb/scheduler` (modèle d'événement, options,
-  toolbar, callbacks, alerte MUI retirée) et liste des ajouts v3 sans équivalent
-  v2. Le pont `fromLegacyEvent` est présenté en amont du document.
 - 3b6c16d: Première couche de données du scheduler Tailwind : modèle `EventInput`
   (`start`/`end` réels, `allDay`, `color`, `groupLabel`, `user`, `meta`),
-  `normalizeEvents` (validation, tri, `issues` remontées), `fromLegacyEvent` pour
-  la migration depuis la v2 MUI, `layoutOverlaps` (grappes de chevauchements par
+  `normalizeEvents` (validation, tri, `issues` remontées), `layoutOverlaps`
+  (grappes de chevauchements par
   colonnes) et `groupEventsByDay` (découpage par jour).
 - 35e8cda: Sélection de plage dans les vues semaine/jour : `onRangeSelect(start, end)` sur
   `WeekView` et `Scheduler`. Glisser entre deux cases (relâchement hors grille
   compris) ou `Maj` + flèches puis `Entrée` ; `Échap` annule. La plage est
   ordonnée, peut traverser minuit, et un clic simple vaut une plage d'une heure
-  quand la sélection est active — le clic qui suit un glisser n'émet pas
+  quand la sélection est active - le clic qui suit un glisser n'émet pas
   `onSlotClick`.
 - bcf9004: Recherche dans la toolbar : prop `searchable` (champ contrôlé, filtre appliqué
   après `searchDebounceMs`, 200 ms par défaut) et `filterEvents(events, query)`
-  exporté — titre, `groupLabel` et `user`, accents et casse ignorés, requête vide
+  exporté - titre, `groupLabel` et `user`, accents et casse ignorés, requête vide
   renvoyant le même tableau pour ne pas recalculer les layouts. Nouveau hook
   `useDebouncedValue` dans `@rouftomb/core`.
 - cfdff65: Vue timeline : `TimelineView` (frise horizontale sur la semaine, une ligne par
   `groupLabel`/`user`, « non assigné » en dernier, couloirs pour les
-  recouvrements) et `buildTimelineLayout` exporté — barre continue pour les
+  recouvrements) et `buildTimelineLayout` exporté - barre continue pour les
   événements de nuit, jours complets pour la journée entière, ratios 0 → 1 sur la
   période. `Scheduler` accepte `view="timeline"` et `laneHeight`, et n'affiche
   plus aucune vue vide dans son sélecteur.
@@ -136,7 +132,7 @@
   de `@rouftomb/core`, avec repli en dur.
 - 69c5faa: Vues semaine et jour : `WeekView` (grille horaire, 7 colonnes ou 1 seule,
   `startHour`/`endHour`/`hourHeight`, bande « journée entière », en-têtes de jours
-  cliquables) et `buildWeekLayout` exporté — les événements sont rognés sur le
+  cliquables) et `buildWeekLayout` exporté - les événements sont rognés sur le
   jour affiché et sur la plage horaire visible avant le calcul des chevauchements,
   puis positionnés en minutes depuis le haut de la grille. `Scheduler` accepte
   désormais `view="week"` et `view="day"`.

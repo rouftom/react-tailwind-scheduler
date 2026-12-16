@@ -1,9 +1,8 @@
-import { combineDateTime, parseDateKey, startOfDay } from '@rouftomb/core'
+import { parseDateKey, startOfDay } from '@rouftomb/core'
 
 import type {
   DateInput,
   EventInput,
-  LegacyEvent,
   NormalizeIssue,
   NormalizeOptions,
   NormalizeResult,
@@ -11,7 +10,6 @@ import type {
 } from './types'
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/
-const LEGACY_HOUR = /^(\d{1,2}):(\d{2})\s*([ap])\.?m\.?$/i
 
 function isValidDate(date: Date): boolean {
   return !Number.isNaN(date.getTime())
@@ -43,64 +41,6 @@ export function parseDateInput(value: DateInput): Date | null {
   const parsed = new Date(trimmed)
 
   return isValidDate(parsed) ? parsed : null
-}
-
-/** `04:00 AM` → `{ hours: 4, minutes: 0 }` (12 AM = 0 h, 12 PM = 12 h). */
-export function parseLegacyHour(
-  value?: string
-): { hours: number; minutes: number } | null {
-  if (!value) return null
-
-  const match = LEGACY_HOUR.exec(value.trim())
-
-  if (!match) {
-    const [hours, minutes] = value.split(':').map(Number)
-
-    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null
-
-    return { hours, minutes }
-  }
-
-  const rawHours = Number(match[1])
-  const minutes = Number(match[2])
-  const isPm = match[3].toLowerCase() === 'p'
-
-  return { hours: (rawHours % 12) + (isPm ? 12 : 0), minutes }
-}
-
-/**
- * Convertit un événement v2 (`date` + `startHour`/`endHour`) en `EventInput`.
- *
- * Sert de pont de migration, pas de compatibilité permanente : la gamme
- * Tailwind n'expose que le modèle `start`/`end`.
- */
-export function fromLegacyEvent(event: LegacyEvent): EventInput {
-  const day = parseDateKey(event.date)
-  const start = parseLegacyHour(event.startHour)
-  const end = parseLegacyHour(event.endHour)
-
-  const startDate = start
-    ? combineDateTime(day, toTimeKeyFromParts(start))
-    : day
-  const endDate = end
-    ? combineDateTime(day, toTimeKeyFromParts(end))
-    : undefined
-
-  return {
-    id: event.id,
-    title: event.label,
-    start: startDate,
-    end: endDate,
-    color: event.color,
-    groupLabel: event.groupLabel,
-    user: event.user,
-    attendees: Array.isArray(event.attendees) ? event.attendees : [],
-    meta: { icon: event.icon }
-  }
-}
-
-function toTimeKeyFromParts(parts: { hours: number; minutes: number }): string {
-  return `${String(parts.hours).padStart(2, '0')}:${String(parts.minutes).padStart(2, '0')}`
 }
 
 function sortNormalized(a: NormalizedEvent, b: NormalizedEvent): number {

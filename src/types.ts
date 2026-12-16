@@ -1,10 +1,8 @@
 /**
- * Modèle d'événements de la gamme Tailwind.
+ * Modèle d'événements du scheduler.
  *
- * Contrairement à l'API MUI v2 (`date` + `startHour`/`endHour` en chaînes), on
- * travaille avec un **intervalle réel** `start`/`end` : c'est ce qui permet de
- * rendre correctement les événements de plus d'une heure (issue #5) et les
- * chevauchements (issue #21).
+ * Un événement porte un **intervalle réel** `start`/`end` : de quoi rendre
+ * correctement les événements de plus d'une heure et les chevauchements.
  */
 
 export type EventId = string | number
@@ -55,23 +53,6 @@ export interface NormalizedEvent {
   meta: Record<string, unknown>
   /** Entrée d'origine, pour les callbacks. */
   source: EventInput
-}
-
-/** Forme historique `react-mui-scheduler` v2, acceptée par `fromLegacyEvent`. */
-export interface LegacyEvent {
-  id: EventId
-  label: string
-  /** `yyyy-MM-dd` */
-  date: string
-  /** `hh:mm a` (ex. `04:00 AM`) */
-  startHour?: string
-  endHour?: string
-  color?: string
-  groupLabel?: string
-  user?: string
-  attendees?: EventAttendee[]
-  icon?: unknown
-  [key: string]: unknown
 }
 
 export type NormalizeIssueReason =

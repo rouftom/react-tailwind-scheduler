@@ -1,13 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { toDateKey } from '@rouftomb/core'
-
-import {
-  fromLegacyEvent,
-  normalizeEvents,
-  parseDateInput,
-  parseLegacyHour
-} from '../normalize'
+import { normalizeEvents, parseDateInput } from '../normalize'
 
 describe('parseDateInput', () => {
   test('copie une Date sans la muter', () => {
@@ -32,45 +25,6 @@ describe('parseDateInput', () => {
     expect(parseDateInput('08:15')).toBeNull()
     expect(parseDateInput('pas une date')).toBeNull()
     expect(parseDateInput(new Date('nope'))).toBeNull()
-  })
-})
-
-describe('parseLegacyHour', () => {
-  test('convertit les heures 12 h en 24 h', () => {
-    expect(parseLegacyHour('04:00 AM')).toEqual({ hours: 4, minutes: 0 })
-    expect(parseLegacyHour('12:00 AM')).toEqual({ hours: 0, minutes: 0 })
-    expect(parseLegacyHour('12:30 PM')).toEqual({ hours: 12, minutes: 30 })
-    expect(parseLegacyHour('01:15 PM')).toEqual({ hours: 13, minutes: 15 })
-  })
-
-  test('accepte déjà le 24 h et rejette le reste', () => {
-    expect(parseLegacyHour('14:20')).toEqual({ hours: 14, minutes: 20 })
-    expect(parseLegacyHour('')).toBeNull()
-    expect(parseLegacyHour(undefined)).toBeNull()
-    expect(parseLegacyHour('midi')).toBeNull()
-  })
-})
-
-describe('fromLegacyEvent', () => {
-  test('reporte label, date et heures', () => {
-    const event = fromLegacyEvent({
-      id: 'e1',
-      label: 'Consultation',
-      date: '2026-12-15',
-      startHour: '04:00 AM',
-      endHour: '05:30 AM',
-      color: '#f28f6a',
-      groupLabel: 'Dr Murphy',
-      user: 'Dr Murphy'
-    })
-
-    expect(event.title).toBe('Consultation')
-    expect(toDateKey(event.start as Date)).toBe('2026-12-15')
-    expect((event.start as Date).getHours()).toBe(4)
-    expect((event.end as Date).getHours()).toBe(5)
-    expect((event.end as Date).getMinutes()).toBe(30)
-    expect(event.color).toBe('#f28f6a')
-    expect(event.user).toBe('Dr Murphy')
   })
 })
 
