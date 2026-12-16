@@ -1,5 +1,47 @@
 # @rouftomb/scheduler
 
+## 0.2.0
+
+### Minor Changes
+
+- deced98: Ajoute les participants aux événements (`EventAttendee`, champ `attendees`) et
+  les affiche en pile d'initiales via `AvatarStack` dans les vues semaine, mois,
+  agenda et timeline ; `data-event="<id>"` est posé sur chaque bouton
+  d'événement pour brancher un menu contextuel externe.
+  
+  Corrige aussi la timeline : une barre qui commence ou finit hors de la période
+  a désormais un angle droit (`continuesBefore` / `continuesAfter`) et une
+  largeur minimale, au lieu de disparaître sous le pixel sur une échelle
+  hebdomadaire. Les ombres par défaut sont retirées (timeline, cartes, sélecteur
+  de date) et le glisser affiche un aperçu flottant qui suit le pointeur.
+  
+  Côté `@rouftomb/core`, le vocabulaire commun gagne les clés d'un menu de tâche
+  (`actions`, `details`, `none`, `moreActions`, `edit`, `duplicate`, `delete`,
+  `close`, `attendees`, `description`, `group`, `assignee`, `color`, `date`) dans
+  les 8 locales.
+- 5d4e692: Remplace les boutons de vue de la toolbar par `ViewSelect`, une listbox ARIA
+  icône + texte (flèches, `Home`/`End`, `Entrée`, `Échap`).
+  
+  Réécrit `EventEditorDialog` : date et heure séparées par borne (plus de
+  `datetime-local` côte à côte), validation du titre, de la date réelle et de la
+  fin postérieure au début, parsing local sans débordement (`parseDateTimeInput`)
+  et slots `header` / `fields` / `footer` pour remplacer une partie du dialogue.
+
+### Patch Changes
+
+- 02bcc5d: Corrige le focus au clavier des grilles mois et semaine : quand la case cible
+  est déjà la case active (focus posé ailleurs, bord de grille), l'état ne
+  changeait pas, l'effet de focus ne tournait pas et le focus restait sur la case
+  précédente. Le test correspondant échouait le 16 décembre, la case active
+  initiale étant « aujourd'hui ».
+- Updated dependencies [22657e8]
+- Updated dependencies [308732d]
+- Updated dependencies [fa2d4e0]
+- Updated dependencies [4952d61]
+- Updated dependencies [6755e9b]
+- Updated dependencies [deced98]
+  - @rouftomb/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
