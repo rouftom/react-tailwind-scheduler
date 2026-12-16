@@ -1,4 +1,11 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 
 import {
@@ -213,15 +220,33 @@ export function WeekView({
     drag.target.dayIndex === dayIndex &&
     drag.target.hour === hour
 
+  const focusSlot = useCallback((key: string) => {
+    gridRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-slot="${key}"]`)
+      ?.focus()
+  }, [])
+
+  /**
+   * Comme dans `MonthView` : si la cible est déjà la case active (bord de
+   * grille, focus posé ailleurs), l'état ne change pas et l'effet ne tourne
+   * pas, donc on focalise ici.
+   */
+  const selectSlot = useCallback(
+    (key: string) => {
+      if (key === activeSlot) focusSlot(key)
+
+      setActiveSlot(key)
+    },
+    [activeSlot, focusSlot]
+  )
+
   // Le focus suit la case active après une navigation clavier uniquement : un
   // re-rendu (changement d'événements) ne doit pas voler le focus.
   useEffect(() => {
     if (!keyboardNav.current) return
 
-    gridRef.current
-      ?.querySelector<HTMLButtonElement>(`[data-slot="${activeSlot}"]`)
-      ?.focus()
-  }, [activeSlot])
+    focusSlot(activeSlot)
+  }, [activeSlot, focusSlot])
 
   // Le relâchement peut tomber hors de la grille : on écoute la fenêtre tant
   // qu'une sélection est en cours.
@@ -263,7 +288,12 @@ export function WeekView({
 
         const range =
           current.mode === 'move'
-            ? moveEventRange(current.start, current.end, target.day, target.hour)
+            ? moveEventRange(
+                current.start,
+                current.end,
+                target.day,
+                target.hour
+              )
             : resizeEventRange(current.start, target.day, target.hour)
 
         if (range) {
@@ -348,7 +378,7 @@ export function WeekView({
     if (next) {
       event.preventDefault()
       keyboardNav.current = true
-      setActiveSlot(slotKey(next.day, next.hour))
+      selectSlot(slotKey(next.day, next.hour))
 
       if (event.shiftKey && onRangeSelect) {
         // `Maj` démarre la plage sur la case courante puis l'étend.
@@ -415,7 +445,9 @@ export function WeekView({
               className="flex w-full flex-col items-center gap-0.5 rounded-[var(--rt-radius-sm,0.25rem)] hover:bg-[var(--rt-color-surface-muted,#f8fafc)]"
             >
               <span className="text-xs capitalize text-[var(--rt-color-foreground-muted,#64748b)]">
-                {formatDate(day, locale, { weekday: days === 1 ? 'long' : 'short' })}
+                {formatDate(day, locale, {
+                  weekday: days === 1 ? 'long' : 'short'
+                })}
               </span>
               <span
                 className={cn(
@@ -512,7 +544,9 @@ export function WeekView({
                   key={hour}
                   type="button"
                   data-slot={slot}
-                  data-selected={inSelection(dayIndex, hour) ? 'true' : undefined}
+                  data-selected={
+                    inSelection(dayIndex, hour) ? 'true' : undefined
+                  }
                   data-drag-target={
                     isDragTarget(dayIndex, hour) ? 'true' : undefined
                   }
@@ -541,7 +575,9 @@ export function WeekView({
                     if (eventDragging.current) {
                       const target = slotAt(dayIndex, hour)
 
-                      setDrag(current => (current ? { ...current, target } : null))
+                      setDrag(current =>
+                        current ? { ...current, target } : null
+                      )
                     }
                   }}
                   onClick={() => {
@@ -579,7 +615,13 @@ export function WeekView({
             ))}
 
             {timed.map(
-              ({ event, column, columns: columnsCount, startMinutes, endMinutes }) => {
+              ({
+                event,
+                column,
+                columns: columnsCount,
+                startMinutes,
+                endMinutes
+              }) => {
                 const height = Math.max(
                   ((endMinutes - startMinutes) / 60) * hourHeight,
                   18
@@ -623,7 +665,9 @@ export function WeekView({
                       className={cn(
                         'absolute z-10 overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 py-0.5 text-left text-xs shadow-sm hover:bg-[var(--rt-color-border,#e2e8f0)]',
                         sameDay && onEventMove && 'cursor-grab touch-none',
-                        drag?.event === event && drag.mode === 'move' && 'opacity-60',
+                        drag?.event === event &&
+                          drag.mode === 'move' &&
+                          'opacity-60',
                         dragBlocked && 'pointer-events-none'
                       )}
                       style={{
@@ -642,7 +686,9 @@ export function WeekView({
                           <span className="shrink-0 tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
                             {formatTime(event.start, locale)}
                           </span>
-                          <span className="truncate font-medium">{event.title}</span>
+                          <span className="truncate font-medium">
+                            {event.title}
+                          </span>
                         </span>
                       )}
                     </button>

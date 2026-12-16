@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 
 import {
@@ -119,15 +119,35 @@ export function MonthView({
 
   const activeKey = toDateKey(activeDate)
 
+  const focusDay = useCallback((key: string) => {
+    gridRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-date="${key}"]`)
+      ?.focus()
+  }, [])
+
+  /**
+   * Déplace l'état de la case active.
+   *
+   * Si la cible est déjà la case active (focus posé programmatiquement sur une
+   * autre case, ou bord de grille), l'état ne change pas et l'effet de focus ne
+   * tournerait pas : on focalise directement.
+   */
+  const selectDay = useCallback(
+    (key: string) => {
+      if (key === activeKey) focusDay(key)
+
+      setFocusedKey(key)
+    },
+    [activeKey, focusDay]
+  )
+
   // Le focus suit la case active, uniquement après une navigation clavier : un
   // changement de mois depuis la toolbar ne doit pas voler le focus.
   useEffect(() => {
     if (!keyboardNav.current) return
 
-    gridRef.current
-      ?.querySelector<HTMLButtonElement>(`[data-date="${activeKey}"]`)
-      ?.focus()
-  }, [activeKey, weeks])
+    focusDay(activeKey)
+  }, [activeKey, weeks, focusDay])
 
   const handleKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -137,7 +157,7 @@ export function MonthView({
 
     const move = (offset: number) => {
       event.preventDefault()
-      setFocusedKey(toDateKey(addDays(day, offset)))
+      selectDay(toDateKey(addDays(day, offset)))
     }
 
     switch (event.key) {
@@ -155,11 +175,11 @@ export function MonthView({
         break
       case 'Home':
         event.preventDefault()
-        setFocusedKey(toDateKey(startOfWeek(day, weekStartsOn)))
+        selectDay(toDateKey(startOfWeek(day, weekStartsOn)))
         break
       case 'End':
         event.preventDefault()
-        setFocusedKey(toDateKey(endOfWeek(day, weekStartsOn)))
+        selectDay(toDateKey(endOfWeek(day, weekStartsOn)))
         break
       case 'PageUp':
       case 'PageDown': {
@@ -169,7 +189,7 @@ export function MonthView({
 
         const next = addMonths(day, event.key === 'PageUp' ? -1 : 1)
 
-        setFocusedKey(toDateKey(next))
+        selectDay(toDateKey(next))
         onMonthChange(next)
         break
       }

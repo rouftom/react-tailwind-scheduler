@@ -2,6 +2,8 @@ import { afterEach, describe, expect, test } from 'bun:test'
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
+import { toDateKey } from '@rouftomb/core'
+
 import { MonthView } from '../components/MonthView'
 import { Scheduler } from '../components/Scheduler'
 
@@ -10,9 +12,9 @@ afterEach(cleanup)
 const december = new Date(2026, 11, 15)
 
 const dayButton = (key: string) =>
-  document.querySelector<HTMLButtonElement>(`[data-date="${key}"]`) as
-    | HTMLButtonElement
-    | null
+  document.querySelector<HTMLButtonElement>(
+    `[data-date="${key}"]`
+  ) as HTMLButtonElement | null
 
 describe('MonthView — navigation clavier', () => {
   test('une seule case est dans l’ordre de tabulation', () => {
@@ -38,6 +40,36 @@ describe('MonthView — navigation clavier', () => {
 
     expect(document.activeElement).toBe(dayButton('2026-12-23'))
     expect(dayButton('2026-12-15')!.getAttribute('tabindex')).toBe('-1')
+  })
+
+  test('une flèche vers la case déjà active y ramène le focus', () => {
+    // Régression : la case active initiale est « aujourd'hui ». Si le focus a
+    // été posé ailleurs puis qu'une flèche retombe sur cette case, l'état ne
+    // change pas ; sans focalisation explicite, le focus restait en arrière.
+    // Le test ne dépend pas du jour courant : il prend la case active du mois
+    // affiché et sa voisine.
+    const today = new Date()
+    const { container } = render(<MonthView date={today} events={[]} />)
+
+    const buttons = [
+      ...container.querySelectorAll<HTMLButtonElement>('button[data-date]')
+    ]
+    const activeKey = toDateKey(today)
+    const activeIndex = buttons.findIndex(
+      button => button.getAttribute('data-date') === activeKey
+    )
+    const before = buttons[activeIndex - 1]
+    const after = buttons[activeIndex + 1]
+    const start = before ?? after
+
+    expect(start).toBeDefined()
+    start.focus()
+
+    fireEvent.keyDown(start, {
+      key: before ? 'ArrowRight' : 'ArrowLeft'
+    })
+
+    expect(document.activeElement).toBe(buttons[activeIndex])
   })
 
   test('Home et End vont aux bords de la semaine', () => {
@@ -66,10 +98,7 @@ describe('MonthView — navigation clavier', () => {
     fireEvent.keyDown(document.activeElement!, { key: 'Enter' })
     fireEvent.keyDown(document.activeElement!, { key: ' ' })
 
-    expect(days).toEqual([
-      december.toDateString(),
-      december.toDateString()
-    ])
+    expect(days).toEqual([december.toDateString(), december.toDateString()])
   })
 
   test('PageDown sans onMonthChange ne fait rien', () => {
