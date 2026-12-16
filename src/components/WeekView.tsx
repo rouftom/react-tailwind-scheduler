@@ -23,6 +23,7 @@ import { useViewTranslator } from '../i18n'
 import { isDeleteKey } from '../keys'
 import type { RenderEvent } from '../slots'
 
+import { AvatarStack } from './AvatarStack'
 import { moveEventRange, resizeEventRange } from '../drag'
 import type { EventRange } from '../drag'
 import type { NormalizedEvent } from '../types'
@@ -82,6 +83,9 @@ interface DragState {
   target: SlotRef | null
   originX: number
   originY: number
+  /** Position du pointeur, pour l'aperçu flottant. */
+  pointerX: number
+  pointerY: number
 }
 
 /**
@@ -307,14 +311,25 @@ export function WeekView({
     }
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!eventDragging.current || moving) return
+      if (!eventDragging.current) return
 
-      if (
+      const exceeded =
         Math.abs(event.clientX - drag.originX) > 4 ||
         Math.abs(event.clientY - drag.originY) > 4
-      ) {
-        setMoving(true)
-      }
+
+      // On suit le pointeur en continu : l'aperçu flottant doit coller au
+      // curseur, y compris avant le seuil qui déclenche le déplacement.
+      setDrag(current =>
+        current
+          ? {
+              ...current,
+              pointerX: event.clientX,
+              pointerY: event.clientY
+            }
+          : current
+      )
+
+      if (exceeded && !moving) setMoving(true)
     }
 
     const onPointerUp = () => finish(false)
@@ -348,7 +363,9 @@ export function WeekView({
       end: event.end,
       target: null,
       originX: pointerEvent.clientX,
-      originY: pointerEvent.clientY
+      originY: pointerEvent.clientY,
+      pointerX: pointerEvent.clientX,
+      pointerY: pointerEvent.clientY
     })
   }
 
@@ -496,7 +513,20 @@ export function WeekView({
                       event.color ?? 'var(--rt-color-primary,#2563eb)'
                   }}
                 >
-                  {renderEvent ? renderEvent(event, 'week') : event.title}
+                  {renderEvent ? (
+                    renderEvent(event, 'week')
+                  ) : (
+                    <span className="flex min-w-0 items-center gap-1">
+                      <span className="truncate">{event.title}</span>
+                      {event.attendees.length > 0 ? (
+                        <AvatarStack
+                          attendees={event.attendees}
+                          max={2}
+                          className="ms-auto"
+                        />
+                      ) : null}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -663,7 +693,7 @@ export function WeekView({
                         onEventDelete(event)
                       }}
                       className={cn(
-                        'absolute z-10 overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 py-0.5 text-left text-xs shadow-sm hover:bg-[var(--rt-color-border,#e2e8f0)]',
+                        'absolute z-10 overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 py-0.5 text-left text-xs hover:bg-[var(--rt-color-border,#e2e8f0)]',
                         sameDay && onEventMove && 'cursor-grab touch-none',
                         drag?.event === event &&
                           drag.mode === 'move' &&
@@ -682,13 +712,20 @@ export function WeekView({
                       {renderEvent ? (
                         renderEvent(event, 'week')
                       ) : (
-                        <span className="flex items-center gap-1">
+                        <span className="flex min-w-0 items-center gap-1">
                           <span className="shrink-0 tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
                             {formatTime(event.start, locale)}
                           </span>
                           <span className="truncate font-medium">
                             {event.title}
                           </span>
+                          {event.attendees.length > 0 ? (
+                            <AvatarStack
+                              attendees={event.attendees}
+                              max={2}
+                              className="ms-auto"
+                            />
+                          ) : null}
                         </span>
                       )}
                     </button>
@@ -720,6 +757,50 @@ export function WeekView({
           </div>
         ))}
       </div>
+
+      {drag && moving ? <DragPreview drag={drag} locale={locale} /> : null}
+    </div>
+  )
+}
+
+interface DragPreviewProps {
+  drag: DragState
+  locale?: string
+}
+
+/**
+ * Aperçu flottant du glisser : la carte d'origine reste en place, atténuée, et
+ * cet aperçu suit le pointeur avec l'horaire d'arrivée. Sans lui, une tâche
+ * déplacée semblait disparaître pendant le geste.
+ */
+function DragPreview({ drag, locale }: DragPreviewProps) {
+  const range = drag.target
+    ? drag.mode === 'move'
+      ? moveEventRange(drag.start, drag.end, drag.target.day, drag.target.hour)
+      : resizeEventRange(drag.start, drag.target.day, drag.target.hour)
+    : null
+
+  // Près du bord droit, l'aperçu bascule à gauche du curseur.
+  const flip =
+    typeof window !== 'undefined' && drag.pointerX > window.innerWidth - 240
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed z-50 flex max-w-56 flex-col gap-0.5 rounded-[var(--rt-radius-sm,0.25rem)] border border-[var(--rt-color-border,#e2e8f0)] border-s-4 bg-[var(--rt-color-surface,#ffffff)] px-2 py-1 text-xs text-[var(--rt-color-foreground,#0f172a)] shadow-none"
+      style={{
+        left: drag.pointerX + (flip ? -228 : 14),
+        top: drag.pointerY + 10,
+        borderInlineStartColor:
+          drag.event.color ?? 'var(--rt-color-primary,#2563eb)'
+      }}
+    >
+      <span className="truncate font-medium">{drag.event.title}</span>
+      <span className="tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
+        {range
+          ? `${formatTime(range.start, locale)} – ${formatTime(range.end, locale)}`
+          : formatTime(drag.event.start, locale)}
+      </span>
     </div>
   )
 }

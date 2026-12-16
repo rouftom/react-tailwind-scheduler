@@ -82,7 +82,9 @@ export function fromLegacyEvent(event: LegacyEvent): EventInput {
   const startDate = start
     ? combineDateTime(day, toTimeKeyFromParts(start))
     : day
-  const endDate = end ? combineDateTime(day, toTimeKeyFromParts(end)) : undefined
+  const endDate = end
+    ? combineDateTime(day, toTimeKeyFromParts(end))
+    : undefined
 
   return {
     id: event.id,
@@ -92,6 +94,7 @@ export function fromLegacyEvent(event: LegacyEvent): EventInput {
     color: event.color,
     groupLabel: event.groupLabel,
     user: event.user,
+    attendees: Array.isArray(event.attendees) ? event.attendees : [],
     meta: { icon: event.icon }
   }
 }
@@ -179,9 +182,7 @@ export function normalizeEvents(
 
     if (end.getTime() <= startDate.getTime()) {
       issues.push({ index, id, reason: 'end-before-start' })
-      end = new Date(
-        startDate.getTime() + defaultDurationMinutes * 60 * 1000
-      )
+      end = new Date(startDate.getTime() + defaultDurationMinutes * 60 * 1000)
     }
 
     events.push({
@@ -193,6 +194,9 @@ export function normalizeEvents(
       color: input.color,
       groupLabel: input.groupLabel,
       user: input.user,
+      attendees: Array.isArray(input.attendees)
+        ? input.attendees.filter(attendee => Boolean(attendee?.name?.trim()))
+        : [],
       meta: input.meta ?? {},
       source: input
     })

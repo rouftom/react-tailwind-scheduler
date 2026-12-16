@@ -97,6 +97,19 @@ describe('MonthView', () => {
     expect(shown).toEqual(['Un', 'Deux', 'Trois'])
   })
 
+  test('chaque carte porte l’identifiant de l’événement (`data-event`)', () => {
+    render(
+      <MonthView
+        date={december}
+        events={events([
+          { id: 'reunion', title: 'Réunion', start: '2026-12-15T09:00:00' }
+        ])}
+      />
+    )
+
+    expect(document.querySelector('[data-event="reunion"]')).toBeTruthy()
+  })
+
   test('les clics remontent l’événement et le jour', () => {
     const clicked: string[] = []
     const days: string[] = []

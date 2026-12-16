@@ -145,7 +145,10 @@ export function DatePickerPopover({
     close()
   }
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, day: Date) => {
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    day: Date
+  ) => {
     const back = rtl ? 1 : -1
     const forward = rtl ? -1 : 1
 
@@ -218,7 +221,7 @@ export function DatePickerPopover({
           role="dialog"
           aria-modal="false"
           aria-label={label ?? t('selectDate')}
-          className="absolute z-20 mt-1 w-64 origin-top rounded-[var(--rt-radius-md,0.5rem)] border border-[var(--rt-color-border,#e2e8f0)] bg-[var(--rt-color-surface,#ffffff)] p-2 shadow-lg start-0"
+          className="absolute z-20 mt-1 w-64 origin-top rounded-[var(--rt-radius-md,0.5rem)] border border-[var(--rt-color-border,#e2e8f0)] bg-[var(--rt-color-surface,#ffffff)] p-2 start-0"
         >
           <div className="mb-1 flex items-center justify-between">
             <button

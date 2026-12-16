@@ -26,6 +26,8 @@ export {
 } from './layout'
 export type { LayoutOptions } from './layout'
 
+export { AvatarStack } from './components/AvatarStack'
+export type { AvatarStackProps } from './components/AvatarStack'
 export { MonthView } from './components/MonthView'
 export type { MonthViewProps } from './components/MonthView'
 export { WeekView } from './components/WeekView'
@@ -75,6 +77,7 @@ export type { SchedulerView } from './views'
 
 export type {
   DateInput,
+  EventAttendee,
   EventId,
   EventInput,
   LegacyEvent,

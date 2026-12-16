@@ -101,6 +101,7 @@ export function AgendaView({
                 <li key={String(event.id)}>
                   <button
                     type="button"
+                    data-event={String(event.id)}
                     title={event.title}
                     onClick={() => onEventClick?.(event)}
                     onKeyDown={keyEvent => {

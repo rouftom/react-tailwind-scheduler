@@ -18,6 +18,10 @@ export interface TimelineItem {
   /** Position sur l'axe, de 0 (début de période) à 1 (fin). */
   startRatio: number
   endRatio: number
+  /** L'événement a commencé avant la période : la barre est coupée à gauche. */
+  continuesBefore: boolean
+  /** L'événement se termine après la période : la barre est coupée à droite. */
+  continuesAfter: boolean
 }
 
 export interface TimelineRow {
@@ -37,11 +41,19 @@ interface LaneItem {
   event: NormalizedEvent
   start: number
   end: number
+  continuesBefore: boolean
+  continuesAfter: boolean
   lane: number
 }
 
 function assignLanes(
-  items: { event: NormalizedEvent; start: number; end: number }[]
+  items: {
+    event: NormalizedEvent
+    start: number
+    end: number
+    continuesBefore: boolean
+    continuesAfter: boolean
+  }[]
 ): LaneItem[] {
   const laneEnds: number[] = []
   const placed: LaneItem[] = []
@@ -83,26 +95,38 @@ export function buildTimelineLayout(
 
   const buckets = new Map<
     string,
-    { event: NormalizedEvent; start: number; end: number }[]
+    {
+      event: NormalizedEvent
+      start: number
+      end: number
+      continuesBefore: boolean
+      continuesAfter: boolean
+    }[]
   >()
 
   for (const event of events) {
-    const start = event.allDay
+    const rawStart = event.allDay
       ? startOfDay(event.start).getTime()
-      : Math.max(event.start.getTime(), rangeStart)
-    const end = event.allDay
+      : event.start.getTime()
+    const rawEnd = event.allDay
       ? addDays(startOfDay(event.end), 1).getTime()
-      : Math.min(event.end.getTime(), rangeEnd)
+      : event.end.getTime()
 
-    const clippedStart = Math.max(start, rangeStart)
-    const clippedEnd = Math.min(end, rangeEnd)
+    const clippedStart = Math.max(rawStart, rangeStart)
+    const clippedEnd = Math.min(rawEnd, rangeEnd)
 
     if (clippedEnd <= clippedStart) continue
 
     const group = getEventGroup(event)
     const bucket = buckets.get(group)
 
-    const item = { event, start: clippedStart, end: clippedEnd }
+    const item = {
+      event,
+      start: clippedStart,
+      end: clippedEnd,
+      continuesBefore: rawStart < rangeStart,
+      continuesAfter: rawEnd > rangeEnd
+    }
 
     if (bucket) bucket.push(item)
     else buckets.set(group, [item])
@@ -118,12 +142,16 @@ export function buildTimelineLayout(
     rows.push({
       group,
       lanes: Math.max(1, ...placed.map(item => item.lane + 1)),
-      items: placed.map(({ event, start, end, lane }) => ({
-        event,
-        lane,
-        startRatio: (start - rangeStart) / span,
-        endRatio: (end - rangeStart) / span
-      }))
+      items: placed.map(
+        ({ event, start, end, lane, continuesBefore, continuesAfter }) => ({
+          event,
+          lane,
+          startRatio: (start - rangeStart) / span,
+          endRatio: (end - rangeStart) / span,
+          continuesBefore,
+          continuesAfter
+        })
+      )
     })
   }
 

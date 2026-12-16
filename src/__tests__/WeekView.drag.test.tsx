@@ -35,12 +35,14 @@ const eventButton = (id: string) =>
 const handle = (id: string) =>
   document.querySelector<HTMLElement>(`[data-resize="${id}"]`)!
 
-const setup = (options: {
-  onEventMove?: (event: { id: string | number }, range: EventRange) => void
-  onEventResize?: (event: { id: string | number }, range: EventRange) => void
-  onEventClick?: () => void
-  onRangeSelect?: (start: Date, end: Date) => void
-} = {}) =>
+const setup = (
+  options: {
+    onEventMove?: (event: { id: string | number }, range: EventRange) => void
+    onEventResize?: (event: { id: string | number }, range: EventRange) => void
+    onEventClick?: () => void
+    onRangeSelect?: (start: Date, end: Date) => void
+  } = {}
+) =>
   render(
     <WeekView
       date={wednesday}
@@ -179,7 +181,9 @@ describe('WeekView — déplacement', () => {
 describe('WeekView — redimensionnement', () => {
   test('la poignée basse change l’heure de fin', () => {
     const resizes: string[] = []
-    setup({ onEventResize: (_event, range) => resizes.push(describeRange(range)) })
+    setup({
+      onEventResize: (_event, range) => resizes.push(describeRange(range))
+    })
 
     startDrag(handle('a'))
     fireEvent.pointerEnter(slot('2026-12-16-13'))
@@ -190,7 +194,9 @@ describe('WeekView — redimensionnement', () => {
 
   test('réduire en dessous du début ne remonte rien', () => {
     const resizes: string[] = []
-    setup({ onEventResize: (_event, range) => resizes.push(describeRange(range)) })
+    setup({
+      onEventResize: (_event, range) => resizes.push(describeRange(range))
+    })
 
     startDrag(handle('a'))
     fireEvent.pointerEnter(slot('2026-12-16-8'))
@@ -217,6 +223,28 @@ describe('WeekView — redimensionnement', () => {
     fireEvent.click(handle('a'))
 
     expect(clicks).toEqual([])
+  })
+})
+
+describe('WeekView — aperçu du glisser', () => {
+  test('un aperçu flottant suit le pointeur avec l’horaire d’arrivée', () => {
+    setup({ onEventMove: () => {} })
+
+    startDrag(eventButton('a'))
+    fireEvent.pointerEnter(slot('2026-12-17-14'))
+    fireEvent.pointerMove(window, { clientX: 40, clientY: 30 })
+    expect(screen.getByText('2:30 PM – 4:00 PM')).toBeTruthy()
+    expect(eventButton('a').className).toContain('opacity-60')
+  })
+
+  test('sans déplacement au-delà du seuil, pas d’aperçu', () => {
+    setup({ onEventMove: () => {} })
+
+    startDrag(eventButton('a'))
+    fireEvent.pointerEnter(slot('2026-12-17-14'))
+    fireEvent.pointerMove(window, { clientX: 2, clientY: 2 })
+
+    expect(screen.queryByText('2:30 PM – 4:00 PM')).toBeNull()
   })
 })
 

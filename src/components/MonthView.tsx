@@ -26,6 +26,8 @@ import { groupEventsByDay } from '../layout'
 import type { RenderEvent } from '../slots'
 import type { NormalizedEvent } from '../types'
 
+import { AvatarStack } from './AvatarStack'
+
 export interface MonthViewProps {
   /** Mois affiché (le jour est ignoré). */
   date: Date
@@ -238,6 +240,15 @@ export function MonthView({
             const hidden = dayEvents.length - visible.length
             const outside = !isSameMonth(day, date)
             const today = isToday(day)
+            // Les participants du jour sont résumés dans l'en-tête de la case :
+            // les cartes restent lisibles sur une cellule étroite.
+            const dayAttendees = [
+              ...new Map(
+                dayEvents
+                  .flatMap(event => event.attendees)
+                  .map(attendee => [attendee.name, attendee])
+              ).values()
+            ]
 
             return (
               <div
@@ -268,6 +279,13 @@ export function MonthView({
                   >
                     {day.getDate()}
                   </button>
+                  {dayAttendees.length > 0 ? (
+                    <AvatarStack
+                      attendees={dayAttendees}
+                      max={2}
+                      label={`${dayAttendees.length} participant(s)`}
+                    />
+                  ) : null}
                 </div>
 
                 {visible.length > 0 && (
@@ -276,6 +294,7 @@ export function MonthView({
                       <li key={String(event.id)}>
                         <button
                           type="button"
+                          data-event={String(event.id)}
                           onClick={() => onEventClick?.(event)}
                           onDoubleClick={() => onEventDoubleClick?.(event)}
                           onKeyDown={keyEvent => {

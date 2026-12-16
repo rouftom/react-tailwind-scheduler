@@ -24,7 +24,11 @@ const { events, issues } = normalizeEvents([
     start: '2026-12-15T09:00:00',
     end: '2026-12-15T10:30:00',
     groupLabel: 'Dr Murphy',
-    color: 'var(--rt-color-primary)'
+    color: 'var(--rt-color-primary)',
+    attendees: [
+      { name: 'Shaun Murphy' },
+      { name: 'Aïssa Diallo', color: '#a78bfa' }
+    ]
   },
   { id: 'off', title: 'Férié', start: '2026-12-15', allDay: true }
 ])
@@ -45,6 +49,13 @@ est interprétée à **minuit local** (pas de décalage UTC).
 | `start` illisible | écarté et signalé (`invalid-start`) |
 
 Rien n'est perdu silencieusement : `issues` contient `{ index, id?, reason }`.
+
+`attendees` accepte une liste `{ name, color?, avatar? }`. Sans `avatar`, la
+pastille affiche les initiales sur une couleur stable dérivée du nom (ou
+`color` quand elle est fournie) : deux rendus du même événement gardent la même
+pastille. Les vues semaine, mois, agenda et timeline résument la liste avec
+`AvatarStack` (exporté), qui regroupe le surplus derrière un « +n » et expose
+les noms en infobulle. Une entrée sans `name` est ignorée.
 
 ## Chevauchements
 
@@ -401,6 +412,9 @@ Deux points d'extension, sans réimplémenter les interactions :
 - `toolbarExtra` ajoute du contenu à la fin de la toolbar native (bouton
   d'export, filtre, sélecteur de fuseau…) sans remplacer la navigation, le
   sélecteur de date ni la recherche.
+- chaque bouton d'événement porte `data-event="<id>"` dans les quatre vues :
+  un menu contextuel externe (clic droit, loupe, barre latérale) retrouve
+  l'événement avec `event.target.closest('[data-event]')`.
 
 Le remplacement complet de la toolbar ou du dialogue reste possible en
 composant les briques exportées (`SchedulerToolbar`, vues, `EventEditorDialog`)

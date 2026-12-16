@@ -77,6 +77,27 @@ describe('fromLegacyEvent', () => {
 describe('normalizeEvents', () => {
   const day = '2026-12-15'
 
+  test('conserve les participants valides et ignore ceux sans nom', () => {
+    const { events } = normalizeEvents([
+      {
+        id: 1,
+        title: 'A',
+        start: `${day}T09:00:00`,
+        attendees: [{ name: 'Shaun Murphy' }, { name: '  ' }, {} as never]
+      }
+    ])
+
+    expect(events[0].attendees).toEqual([{ name: 'Shaun Murphy' }])
+  })
+
+  test('sans participants, le tableau est vide plutôt qu’indéfini', () => {
+    const { events } = normalizeEvents([
+      { id: 1, title: 'A', start: `${day}T09:00:00` }
+    ])
+
+    expect(events[0].attendees).toEqual([])
+  })
+
   test('complète la fin absente avec la durée par défaut', () => {
     const { events, issues } = normalizeEvents(
       [{ id: 1, title: 'A', start: `${day}T09:00:00` }],

@@ -12,6 +12,15 @@ export type EventId = string | number
 /** Date acceptée en entrée : `Date`, ISO 8601, ou `yyyy-MM-dd` (heure locale). */
 export type DateInput = Date | string
 
+/** Participant affiché en pile sur un événement. */
+export interface EventAttendee {
+  name: string
+  /** Photo (URL). Sans photo, les initiales et `color` prennent le relais. */
+  avatar?: string
+  /** Couleur de repli de la pastille (hex, `rgb()`…). */
+  color?: string
+}
+
 export interface EventInput {
   id: EventId
   title: string
@@ -26,6 +35,8 @@ export interface EventInput {
   groupLabel?: string
   /** Personne ou ressource associée. */
   user?: string
+  /** Participants affichés en pile. */
+  attendees?: EventAttendee[]
   /** Données libres conservées telles quelles. */
   meta?: Record<string, unknown>
 }
@@ -40,6 +51,7 @@ export interface NormalizedEvent {
   color?: string
   groupLabel?: string
   user?: string
+  attendees: EventAttendee[]
   meta: Record<string, unknown>
   /** Entrée d'origine, pour les callbacks. */
   source: EventInput
@@ -57,6 +69,7 @@ export interface LegacyEvent {
   color?: string
   groupLabel?: string
   user?: string
+  attendees?: EventAttendee[]
   icon?: unknown
   [key: string]: unknown
 }

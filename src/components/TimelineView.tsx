@@ -1,22 +1,13 @@
 import { useMemo } from 'react'
 
-import {
-  cn,
-  formatDate,
-  formatTimeRange,
-  isToday
-} from '@rouftomb/core'
+import { cn, formatDate, formatTimeRange, isToday } from '@rouftomb/core'
 import type { WeekStartsOn } from '@rouftomb/core'
 
 import { useViewTranslator } from '../i18n'
 import { isDeleteKey } from '../keys'
 import type { RenderEvent } from '../slots'
 
-import {
-  buildTimelineLayout,
-  getTimelineDays,
-  UNGROUPED
-} from '../timeline'
+import { buildTimelineLayout, getTimelineDays, UNGROUPED } from '../timeline'
 import type { NormalizedEvent } from '../types'
 
 export interface TimelineViewProps {
@@ -147,40 +138,72 @@ export function TimelineView({
                 />
               ))}
 
-              {row.items.map(({ event, lane, startRatio, endRatio }) => (
-                <button
-                  key={String(event.id)}
-                  type="button"
-                  title={
-                    event.allDay
-                      ? event.title
-                      : `${event.title} · ${formatTimeRange(event.start, event.end, locale)}`
-                  }
-                  onClick={() => onEventClick?.(event)}
-                  onDoubleClick={() => onEventDoubleClick?.(event)}
-                  onKeyDown={keyEvent => {
-                    if (!onEventDelete || !isDeleteKey(keyEvent)) return
+              {row.items.map(
+                ({
+                  event,
+                  lane,
+                  startRatio,
+                  endRatio,
+                  continuesBefore,
+                  continuesAfter
+                }) => (
+                  <button
+                    key={String(event.id)}
+                    type="button"
+                    title={[
+                      event.allDay
+                        ? event.title
+                        : `${event.title} · ${formatTimeRange(event.start, event.end, locale)}`,
+                      event.attendees.length > 0
+                        ? event.attendees
+                            .map(attendee => attendee.name)
+                            .join(', ')
+                        : null
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    data-event={String(event.id)}
+                    onClick={() => onEventClick?.(event)}
+                    onDoubleClick={() => onEventDoubleClick?.(event)}
+                    onKeyDown={keyEvent => {
+                      if (!onEventDelete || !isDeleteKey(keyEvent)) return
 
-                    keyEvent.preventDefault()
-                    onEventDelete(event)
-                  }}
-                  className="absolute overflow-hidden rounded-[var(--rt-radius-sm,0.25rem)] border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 text-left text-xs shadow-sm hover:bg-[var(--rt-color-border,#e2e8f0)]"
-                  style={{
-                    left: `${startRatio * 100}%`,
-                    width: `${(endRatio - startRatio) * 100}%`,
-                    top: lane * laneHeight,
-                    height: laneHeight - 4,
-                    borderLeftColor:
-                      event.color ?? 'var(--rt-color-primary,#2563eb)'
-                  }}
-                >
-                  {renderEvent ? (
-                    renderEvent(event, 'timeline')
-                  ) : (
-                    <span className="truncate font-medium">{event.title}</span>
-                  )}
-                </button>
-              ))}
+                      keyEvent.preventDefault()
+                      onEventDelete(event)
+                    }}
+                    className={cn(
+                      'absolute z-10 flex items-center gap-1 overflow-hidden border-l-2 bg-[var(--rt-color-surface-muted,#f8fafc)] px-1 text-left text-[11px] leading-none hover:bg-[var(--rt-color-border,#e2e8f0)]',
+                      // Une barre qui touche un bord de période est signalée par
+                      // un angle droit : l'événement continue hors du cadre.
+                      continuesBefore
+                        ? 'rounded-s-none border-s-0'
+                        : 'rounded-s-[var(--rt-radius-sm,0.25rem)]',
+                      continuesAfter
+                        ? 'rounded-e-none'
+                        : 'rounded-e-[var(--rt-radius-sm,0.25rem)]'
+                    )}
+                    style={{
+                      left: `${startRatio * 100}%`,
+                      width: `${(endRatio - startRatio) * 100}%`,
+                      // Un événement court (30 min sur une semaine) tombe sous le
+                      // pixel : sans largeur minimale il devient invisible.
+                      minWidth: '4.5rem',
+                      top: lane * laneHeight,
+                      height: laneHeight - 4,
+                      borderLeftColor:
+                        event.color ?? 'var(--rt-color-primary,#2563eb)'
+                    }}
+                  >
+                    {renderEvent ? (
+                      renderEvent(event, 'timeline')
+                    ) : (
+                      <span className="truncate font-medium">
+                        {event.title}
+                      </span>
+                    )}
+                  </button>
+                )
+              )}
             </div>
           </div>
         ))
