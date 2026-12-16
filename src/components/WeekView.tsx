@@ -95,11 +95,11 @@ interface DragState {
  * (`buildWeekLayout`), puis répartis en colonnes par `layoutOverlaps` : deux
  * rendez-vous simultanés se partagent la largeur au lieu de se recouvrir.
  *
- * La grille défile verticalement (`max-h-[70vh]`) : la plage 0 h–24 h complète
+ * La grille défile verticalement (`max-h-[70vh]`) : la plage 0 h-24 h complète
  * tient dans le conteneur sans écraser les événements courts.
  *
  * Chaque heure de chaque jour est un bouton transparent (sous les événements)
- * qui remonte `onSlotClick` — c'est le point d'entrée d'une future création par
+ * qui remonte `onSlotClick` - c'est le point d'entrée d'une future création par
  * clic. Une seule case est tabulable (*roving tabindex*) et les flèches
  * parcourent la grille : `↓`/`↑` d'une heure, `←`/`→` d'un jour, `Home`/`End`
  * aux bornes de la journée. Les flèches restent dans la semaine affichée : le
@@ -798,7 +798,7 @@ function DragPreview({ drag, locale }: DragPreviewProps) {
       <span className="truncate font-medium">{drag.event.title}</span>
       <span className="tabular-nums text-[var(--rt-color-foreground-muted,#64748b)]">
         {range
-          ? `${formatTime(range.start, locale)} – ${formatTime(range.end, locale)}`
+          ? `${formatTime(range.start, locale)} - ${formatTime(range.end, locale)}`
           : formatTime(drag.event.start, locale)}
       </span>
     </div>

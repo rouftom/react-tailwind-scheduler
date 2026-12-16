@@ -136,7 +136,7 @@ describe('WeekView', () => {
   })
 })
 
-describe('WeekView — créneaux', () => {
+describe('WeekView - créneaux', () => {
   test('un clic sur un créneau remonte l’heure de début et de fin', () => {
     const picked: string[] = []
     const { container } = render(
@@ -216,7 +216,7 @@ describe('WeekView — créneaux', () => {
   })
 })
 
-describe('WeekView — sélection de plage', () => {
+describe('WeekView - sélection de plage', () => {
   const setup = (options: {
     onRangeSelect?: (start: Date, end: Date) => void
     onSlotClick?: (start: Date, end: Date) => void

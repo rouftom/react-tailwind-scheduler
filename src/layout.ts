@@ -14,8 +14,7 @@ export interface LayoutOptions {
  * à la grappe courante tant qu'il commence avant la fin la plus tardive vue),
  * puis affectation gloutonne de la première colonne libre. `columns` est le
  * nombre de colonnes de la grappe : chaque carte occupe `1 / columns` de la
- * largeur, ce qui règle le chevauchement (issue #21) et les événements de plus
- * d'une heure (issue #5).
+ * largeur, ce qui règle le chevauchement et les événements de plus d'une heure.
  */
 export function layoutOverlaps(
   events: NormalizedEvent[],

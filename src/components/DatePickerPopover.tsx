@@ -43,7 +43,7 @@ export interface DatePickerPopoverProps {
  *
  * Le panneau n'est pas modal (`aria-modal="false"`) : il ne bloque pas la page,
  * se ferme sur `Échap` ou sur un clic extérieur, et rend le focus au bouton.
- * Une seule case est tabulable, les flèches déplacent le curseur — comme dans
+ * Une seule case est tabulable, les flèches déplacent le curseur - comme dans
  * la grille du mois.
  */
 export function DatePickerPopover({

@@ -16,7 +16,7 @@ const dayButton = (key: string) =>
     `[data-date="${key}"]`
   ) as HTMLButtonElement | null
 
-describe('MonthView — navigation clavier', () => {
+describe('MonthView - navigation clavier', () => {
   test('une seule case est dans l’ordre de tabulation', () => {
     const { container } = render(<MonthView date={december} events={[]} />)
     const tabbables = container.querySelectorAll<HTMLButtonElement>(
@@ -111,7 +111,7 @@ describe('MonthView — navigation clavier', () => {
   })
 })
 
-describe('Scheduler — pagination au clavier', () => {
+describe('Scheduler - pagination au clavier', () => {
   test('PageDown change de mois et garde le focus sur le jour équivalent', () => {
     render(
       <Scheduler

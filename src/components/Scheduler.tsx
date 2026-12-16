@@ -47,7 +47,7 @@ export interface SchedulerProps {
   views?: readonly SchedulerView[]
   weekStartsOn?: WeekStartsOn
   maxEventsPerDay?: number
-  /** Plage horaire des vues semaine/jour (0–23 puis 1–24). */
+  /** Plage horaire des vues semaine/jour (0-23 puis 1-24). */
   startHour?: number
   endHour?: number
   /** Hauteur d'une heure en pixels dans les vues semaine/jour. */

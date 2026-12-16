@@ -29,7 +29,7 @@ const events: EventInput[] = [
   }
 ]
 
-describe('Scheduler — recherche', () => {
+describe('Scheduler - recherche', () => {
   test('sans `searchable`, aucun champ de recherche', () => {
     render(<Scheduler defaultDate={december} events={events} />)
 
@@ -99,7 +99,7 @@ describe('Scheduler — recherche', () => {
   })
 })
 
-describe('SchedulerToolbar — recherche', () => {
+describe('SchedulerToolbar - recherche', () => {
   test('le champ n’apparaît qu’avec onSearchChange', () => {
     const { rerender } = render(<SchedulerToolbar date={december} view="month" />)
 

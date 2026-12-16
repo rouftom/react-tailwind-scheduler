@@ -34,7 +34,7 @@ export interface DayColumn {
   timed: TimedPosition[]
 }
 
-/** Bornes valides de la grille : `startHour` dans 0–23, `endHour` dans 1–24. */
+/** Bornes valides de la grille : `startHour` dans 0-23, `endHour` dans 1-24. */
 export function resolveHourRange(
   startHour = 0,
   endHour = 24
@@ -64,7 +64,7 @@ export function getWeekDays(
  * Chaque événement est **rogné** sur le jour affiché et sur la plage horaire
  * visible : un événement de 22 h à 2 h occupe 22 h → minuit le premier jour, puis
  * minuit → 2 h le lendemain. Le layout des chevauchements travaille sur ces
- * segments rognés — sans quoi un événement de nuit bloquerait toute la journée
+ * segments rognés - sans quoi un événement de nuit bloquerait toute la journée
  * suivante.
  */
 export function buildWeekLayout(

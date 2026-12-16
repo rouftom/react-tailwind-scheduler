@@ -157,7 +157,7 @@ describe('DatePickerPopover', () => {
   })
 })
 
-describe('Scheduler — sélecteur de date', () => {
+describe('Scheduler - sélecteur de date', () => {
   test('la date choisie se propage à la vue courante', () => {
     render(
       <Scheduler defaultDate="2026-12-15" defaultView="day" events={[]} />

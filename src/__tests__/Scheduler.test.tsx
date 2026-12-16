@@ -98,7 +98,7 @@ describe('Scheduler', () => {
 
     expect(screen.getByText('Dr Murphy')).toBeTruthy()
     expect(screen.getByTitle(/Consultation/)).toBeTruthy()
-    expect(screen.getByRole('heading').textContent).toContain('–')
+    expect(screen.getByRole('heading').textContent).toContain(' - ')
   })
 
   test('remonte les déplacements et redimensionnements de la semaine', () => {
@@ -201,7 +201,7 @@ describe('Scheduler', () => {
 
     chooseView('Semaine')
 
-    expect(screen.getByRole('heading').textContent).toContain('–')
+    expect(screen.getByRole('heading').textContent).toContain(' - ')
     expect(screen.getByTitle('Consultation')).toBeTruthy()
     expect(screen.queryAllByRole('gridcell')).toHaveLength(0)
 
@@ -324,7 +324,7 @@ describe('SchedulerToolbar', () => {
       <SchedulerToolbar date={new Date(2026, 11, 15)} view="week" locale="fr" />
     )
 
-    expect(screen.getByRole('heading').textContent).toContain('–')
+    expect(screen.getByRole('heading').textContent).toContain(' - ')
   })
 })
 

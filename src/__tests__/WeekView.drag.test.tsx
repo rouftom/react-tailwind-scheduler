@@ -66,7 +66,7 @@ const stopDrag = () => fireEvent.pointerUp(window)
 const describeRange = (range: EventRange) =>
   `${range.start.getDate()} ${range.start.getHours()}:${String(range.start.getMinutes()).padStart(2, '0')}→${range.end.getDate()} ${range.end.getHours()}:${String(range.end.getMinutes()).padStart(2, '0')}`
 
-describe('WeekView — déplacement', () => {
+describe('WeekView - déplacement', () => {
   test('glisser le corps déplace jour et heure en gardant la durée', () => {
     const moves: string[] = []
     setup({ onEventMove: (_event, range) => moves.push(describeRange(range)) })
@@ -178,7 +178,7 @@ describe('WeekView — déplacement', () => {
   })
 })
 
-describe('WeekView — redimensionnement', () => {
+describe('WeekView - redimensionnement', () => {
   test('la poignée basse change l’heure de fin', () => {
     const resizes: string[] = []
     setup({
@@ -226,14 +226,14 @@ describe('WeekView — redimensionnement', () => {
   })
 })
 
-describe('WeekView — aperçu du glisser', () => {
+describe('WeekView - aperçu du glisser', () => {
   test('un aperçu flottant suit le pointeur avec l’horaire d’arrivée', () => {
     setup({ onEventMove: () => {} })
 
     startDrag(eventButton('a'))
     fireEvent.pointerEnter(slot('2026-12-17-14'))
     fireEvent.pointerMove(window, { clientX: 40, clientY: 30 })
-    expect(screen.getByText('2:30 PM – 4:00 PM')).toBeTruthy()
+    expect(screen.getByText('2:30 PM - 4:00 PM')).toBeTruthy()
     expect(eventButton('a').className).toContain('opacity-60')
   })
 
@@ -244,11 +244,11 @@ describe('WeekView — aperçu du glisser', () => {
     fireEvent.pointerEnter(slot('2026-12-17-14'))
     fireEvent.pointerMove(window, { clientX: 2, clientY: 2 })
 
-    expect(screen.queryByText('2:30 PM – 4:00 PM')).toBeNull()
+    expect(screen.queryByText('2:30 PM - 4:00 PM')).toBeNull()
   })
 })
 
-describe('WeekView — sans callbacks', () => {
+describe('WeekView - sans callbacks', () => {
   test('aucune poignée et aucun curseur de déplacement', () => {
     setup()
 

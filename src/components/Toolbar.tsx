@@ -40,8 +40,8 @@ export interface SchedulerToolbarProps {
 /**
  * En-tête du scheduler : titre de la période, navigation et sélecteur de vue.
  *
- * Le titre suit la vue (`décembre 2026`, `14 – 20 déc. 2026`, `mardi 15
- * décembre 2026`, `15 – 21 déc. 2026` en agenda) et les libellés viennent du traducteur courant. Le sélecteur
+ * Le titre suit la vue (`décembre 2026`, `14 - 20 déc. 2026`, `mardi 15
+ * décembre 2026`, `15 - 21 déc. 2026` en agenda) et les libellés viennent du traducteur courant. Le sélecteur
  * de date n'apparaît que si `onDateChange` est fourni : sans callback il ne
  * pourrait rien faire.
  */
@@ -168,14 +168,14 @@ export function getViewTitle(
 
       const last = addDays(date, agendaDays - 1)
 
-      return `${formatDate(date, locale, { day: 'numeric', month: 'short' })} – ${formatDate(last, locale, { day: 'numeric', month: 'short', year: 'numeric' })}`
+      return `${formatDate(date, locale, { day: 'numeric', month: 'short' })} - ${formatDate(last, locale, { day: 'numeric', month: 'short', year: 'numeric' })}`
     }
     case 'week':
     case 'timeline': {
       const start = startOfWeek(date, weekStartsOn)
       const end = endOfWeek(date, weekStartsOn)
 
-      return `${formatDate(start, locale, { day: 'numeric', month: 'short' })} – ${formatDate(end, locale, { day: 'numeric', month: 'short', year: 'numeric' })}`
+      return `${formatDate(start, locale, { day: 'numeric', month: 'short' })} - ${formatDate(end, locale, { day: 'numeric', month: 'short', year: 'numeric' })}`
     }
     case 'month':
     default:

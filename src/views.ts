@@ -11,10 +11,9 @@ export const allViews: readonly SchedulerView[] = [
 ] as const
 
 /**
- * Vues réellement rendues à ce stade.
+ * Vues rendues par `Scheduler`.
  *
- * `Scheduler` n'affiche que celles-ci : la toolbar ne doit pas proposer une vue
- * vide. Toutes les vues sont désormais rendues.
+ * La toolbar s'appuie sur cette liste pour ne jamais proposer une vue vide.
  */
 export const implementedViews: readonly SchedulerView[] = [
   'month',
