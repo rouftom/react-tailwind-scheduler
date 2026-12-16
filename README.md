@@ -75,7 +75,7 @@ that cross midnight - the base of the week and day views.
 ```tsx
 import { Scheduler } from '@rouftomb/scheduler'
 
-;<Scheduler
+<Scheduler
   events={events}
   defaultDate="2026-12-15"
   locale="fr"
