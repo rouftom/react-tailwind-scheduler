@@ -1,5 +1,18 @@
 # @rouftomb/scheduler
 
+## 0.3.0
+
+### Minor Changes
+
+- Le paquet ne publie plus que le modèle intervalle : `LegacyEvent`,
+  `fromLegacyEvent` et `parseLegacyHour` sont retirés. Les libellés restent
+  surchargeables via la prop `messages` du `Scheduler`.
+
+### Patch Changes
+
+- Updated dependencies
+  - @rouftomb/core@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

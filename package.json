@@ -1,6 +1,6 @@
 {
   "name": "@rouftomb/scheduler",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "React calendar for Tailwind: event model, overlap layout and month/week/day/timeline/agenda views, 8 locales, no MUI dependency",
   "keywords": [
     "react",
