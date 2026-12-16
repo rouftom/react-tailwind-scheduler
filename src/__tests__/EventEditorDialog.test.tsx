@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 import {
   EventEditorDialog,
+  parseDateTimeInput,
   toDateTimeInputValue
 } from '../components/EventEditorDialog'
 import { normalizeEvents } from '../normalize'
@@ -24,6 +25,21 @@ describe('toDateTimeInputValue', () => {
   })
 })
 
+describe('parseDateTimeInput', () => {
+  test('combine date et heure locales', () => {
+    const parsed = parseDateTimeInput('2026-12-16', '09:05')
+
+    expect(parsed?.getFullYear()).toBe(2026)
+    expect(parsed?.getHours()).toBe(9)
+    expect(parsed?.getMinutes()).toBe(5)
+  })
+
+  test('refuse un débordement de calendrier', () => {
+    expect(parseDateTimeInput('2026-02-31', '09:00')).toBeNull()
+    expect(parseDateTimeInput('2026-12-16', '25:00')).toBeNull()
+  })
+})
+
 describe('EventEditorDialog', () => {
   test('crée : plage préremplie et dialogue ouvert', () => {
     render(
@@ -38,12 +54,14 @@ describe('EventEditorDialog', () => {
     expect(dialog().open).toBe(true)
     expect(dialog().hasAttribute('open')).toBe(true)
     expect(screen.getByRole('heading').textContent).toBe('New event')
-    expect((screen.getByLabelText('Start') as HTMLInputElement).value).toBe(
-      '2026-12-16T09:00'
-    )
-    expect((screen.getByLabelText('End') as HTMLInputElement).value).toBe(
-      '2026-12-16T10:30'
-    )
+
+    const dates = screen.getAllByLabelText('Date') as HTMLInputElement[]
+    const times = screen.getAllByLabelText('Time') as HTMLInputElement[]
+
+    expect(dates[0].value).toBe('2026-12-16')
+    expect(times[0].value).toBe('09:00')
+    expect(dates[1].value).toBe('2026-12-16')
+    expect(times[1].value).toBe('10:30')
   })
 
   test('remonte un brouillon validé', () => {
@@ -61,8 +79,8 @@ describe('EventEditorDialog', () => {
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: '  Consultation  ' }
     })
-    fireEvent.change(screen.getByLabelText('End'), {
-      target: { value: '2026-12-16T11:15' }
+    fireEvent.change(screen.getAllByLabelText('Time')[1], {
+      target: { value: '11:15' }
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -111,8 +129,8 @@ describe('EventEditorDialog', () => {
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: 'Inversé' }
     })
-    fireEvent.change(screen.getByLabelText('End'), {
-      target: { value: '2026-12-16T08:00' }
+    fireEvent.change(screen.getAllByLabelText('Time')[1], {
+      target: { value: '08:00' }
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -205,6 +223,41 @@ describe('EventEditorDialog', () => {
     )
 
     expect(dialog().open).toBe(false)
+  })
+
+  test('les slots remplacent les champs sans perdre la validation', () => {
+    const drafts: EventDraft[] = []
+
+    render(
+      <EventEditorDialog
+        open
+        defaultRange={{ start, end }}
+        onSubmit={draft => drafts.push(draft)}
+        onCancel={noop}
+        slots={{
+          header: () => <h2>Mon en-tête</h2>,
+          fields: ({ fields, setField, t }) => (
+            <>
+              <h2>{t('eventTitle')}</h2>
+              <input
+                aria-label="Libellé maison"
+                value={fields.title}
+                onChange={event => setField('title', event.target.value)}
+              />
+              <p>{fields.startDate}</p>
+            </>
+          )
+        }}
+      />
+    )
+
+    expect(screen.getByText('Mon en-tête')).toBeTruthy()
+    expect(screen.queryByLabelText('Date')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(drafts).toEqual([])
+    expect(screen.getByRole('alert').textContent).toBe('A title is required.')
   })
 
   test('libellés traduits', () => {

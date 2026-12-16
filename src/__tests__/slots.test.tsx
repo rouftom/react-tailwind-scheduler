@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { AgendaView } from '../components/AgendaView'
 import { MonthView } from '../components/MonthView'
 import { Scheduler } from '../components/Scheduler'
+import { chooseView } from './viewSwitcher'
 import { TimelineView } from '../components/TimelineView'
 import { WeekView } from '../components/WeekView'
 import { normalizeEvents } from '../normalize'
@@ -175,7 +176,7 @@ describe('renderEvent', () => {
 
     expect(screen.getByText('month-Consultation')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Agenda' }))
+    chooseView('Agenda')
 
     expect(screen.getByText('agenda-Consultation')).toBeTruthy()
   })

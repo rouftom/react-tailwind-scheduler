@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 import { Scheduler, shiftDate } from '../components/Scheduler'
 import { SchedulerToolbar } from '../components/Toolbar'
+import { chooseView } from './viewSwitcher'
 
 afterEach(cleanup)
 
@@ -33,9 +34,11 @@ describe('Scheduler', () => {
   test('le sélecteur propose les cinq vues par défaut', () => {
     render(<Scheduler defaultDate={december} events={[]} />)
 
-    for (const name of ['Month', 'Week', 'Day', 'Timeline', 'Agenda']) {
-      expect(screen.getByRole('button', { name })).toBeTruthy()
-    }
+    fireEvent.click(screen.getByRole('button', { name: 'Switch view' }))
+
+    expect(
+      screen.getAllByRole('option').map(option => option.textContent)
+    ).toEqual(['Month', 'Week', 'Day', 'Timeline', 'Agenda'])
   })
 
   test('respecte la liste de vues fournie', () => {
@@ -43,10 +46,12 @@ describe('Scheduler', () => {
       <Scheduler defaultDate={december} events={[]} views={['month', 'day']} />
     )
 
-    expect(screen.getByRole('button', { name: 'Month' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Day' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Week' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Timeline' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Switch view' }))
+
+    expect(screen.getByRole('option', { name: 'Month' })).toBeTruthy()
+    expect(screen.getByRole('option', { name: 'Day' })).toBeTruthy()
+    expect(screen.queryByRole('option', { name: 'Week' })).toBeNull()
+    expect(screen.queryByRole('option', { name: 'Timeline' })).toBeNull()
   })
 
   test('remonte les créneaux cliqués en vue semaine', () => {
@@ -89,7 +94,7 @@ describe('Scheduler', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Chronologie' }))
+    chooseView('Chronologie')
 
     expect(screen.getByText('Dr Murphy')).toBeTruthy()
     expect(screen.getByTitle(/Consultation/)).toBeTruthy()
@@ -155,7 +160,7 @@ describe('Scheduler', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Agenda' }))
+    chooseView('Agenda')
 
     expect(screen.getByRole('heading').textContent).toContain('15 déc.')
     expect(screen.getByRole('heading').textContent).toContain('21 déc. 2026')
@@ -194,13 +199,13 @@ describe('Scheduler', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Semaine' }))
+    chooseView('Semaine')
 
     expect(screen.getByRole('heading').textContent).toContain('–')
     expect(screen.getByTitle('Consultation')).toBeTruthy()
     expect(screen.queryAllByRole('gridcell')).toHaveLength(0)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Jour' }))
+    chooseView('Jour')
 
     expect(screen.getByRole('heading').textContent).toBe('mardi 15 décembre 2026')
     expect(screen.getAllByTitle('Consultation')).toHaveLength(1)
@@ -301,7 +306,7 @@ describe('SchedulerToolbar', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Day' }))
+    chooseView('Day')
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(views).toEqual(['day'])

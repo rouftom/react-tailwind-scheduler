@@ -47,6 +47,8 @@ export type { DatePickerPopoverProps } from './components/DatePickerPopover'
 export type { SchedulerProps } from './components/Scheduler'
 export { getViewTitle, SchedulerToolbar } from './components/Toolbar'
 export type { SchedulerToolbarProps } from './components/Toolbar'
+export { ViewSelect } from './components/ViewSelect'
+export type { ViewSelectProps } from './components/ViewSelect'
 
 export {
   buildTimelineLayout,

@@ -13,6 +13,7 @@ import type { WeekStartsOn } from '@rouftomb/core'
 import { useViewTranslator } from '../i18n'
 import type { SchedulerView } from '../views'
 import { DatePickerPopover } from './DatePickerPopover'
+import { ViewSelect } from './ViewSelect'
 
 export interface SchedulerToolbarProps {
   date: Date
@@ -116,30 +117,14 @@ export function SchedulerToolbar({
           />
         ) : null}
 
-        {views.length > 1 && (
-          <div
-            role="group"
-            aria-label={t('viewSwitcher')}
-            className="flex items-center gap-1 rounded-[var(--rt-radius-md,0.5rem)] border border-[var(--rt-color-border,#e2e8f0)] p-0.5"
-          >
-          {views.map(option => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={option === view}
-              onClick={() => onViewChange?.(option)}
-              className={cn(
-                'rounded-[var(--rt-radius-sm,0.25rem)] px-2 py-1 text-sm',
-                option === view
-                  ? 'bg-[var(--rt-color-primary,#2563eb)] text-[var(--rt-color-primary-foreground,#ffffff)]'
-                  : 'hover:bg-[var(--rt-color-surface-muted,#f8fafc)]'
-              )}
-            >
-              {t(option)}
-            </button>
-            ))}
-          </div>
-        )}
+        {views.length > 1 ? (
+          <ViewSelect
+            value={view}
+            options={views}
+            onChange={onViewChange}
+            locale={locale}
+          />
+        ) : null}
 
         {extra}
       </div>

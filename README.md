@@ -39,14 +39,14 @@ est interprétée à **minuit local** (pas de décalage UTC).
 
 `normalizeEvents` trie, complète et valide :
 
-| Cas | Comportement |
-|---|---|
-| `end` absent | `start` + 60 min (`defaultDurationMinutes`) |
-| `end` illisible | signalé `invalid-end`, durée par défaut appliquée |
-| `end <= start` | signalé `end-before-start`, durée par défaut appliquée |
-| `allDay` | minuit → 23:59:59.999 |
-| `id` absent / en double | écarté et signalé (`missing-id`, `duplicate-id`) |
-| `start` illisible | écarté et signalé (`invalid-start`) |
+| Cas                     | Comportement                                           |
+| ----------------------- | ------------------------------------------------------ |
+| `end` absent            | `start` + 60 min (`defaultDurationMinutes`)            |
+| `end` illisible         | signalé `invalid-end`, durée par défaut appliquée      |
+| `end <= start`          | signalé `end-before-start`, durée par défaut appliquée |
+| `allDay`                | minuit → 23:59:59.999                                  |
+| `id` absent / en double | écarté et signalé (`missing-id`, `duplicate-id`)       |
+| `start` illisible       | écarté et signalé (`invalid-start`)                    |
 
 Rien n'est perdu silencieusement : `issues` contient `{ index, id?, reason }`.
 
@@ -90,7 +90,7 @@ correspondance complet (options, toolbar, callbacks) est en fin de document.
 ```tsx
 import { Scheduler } from '@rouftomb/scheduler'
 
-<Scheduler
+;<Scheduler
   events={events}
   defaultDate="2026-12-15"
   locale="fr"
@@ -99,30 +99,30 @@ import { Scheduler } from '@rouftomb/scheduler'
 />
 ```
 
-| Prop | Rôle |
-|---|---|
-| `events` | `EventInput[]`, normalisés avant rendu (les entrées invalides sont écartées) |
-| `date` / `defaultDate` | mode contrôlé / non contrôlé (défaut : aujourd'hui) |
-| `view` / `defaultView` | `month`, `week`, `day`, `timeline`, `agenda` |
-| `views` | vues proposées dans le sélecteur — filtrées sur celles réellement rendues |
-| `locale` / `messages` | langue (`fr-FR` → `fr`) et surcharges de libellés |
-| `weekStartsOn` | `1` (lundi, défaut) ou `0` (dimanche) |
-| `maxEventsPerDay` | événements visibles par cellule mois avant le « +n » (défaut : 3) |
-| `startHour` / `endHour` | plage horaire des vues semaine/jour (défaut : 0–24) |
-| `hourHeight` | hauteur d'une heure en pixels dans les vues semaine/jour (défaut : 44) |
-| `laneHeight` | hauteur d'un couloir dans la timeline (défaut : 32) |
-| `agendaDays` | nombre de jours listés par la vue agenda (défaut : 7) |
-| `onEventDoubleClick` | double-clic sur un événement (le clic simple est aussi émis) |
-| `onSlotClick` | créneau d'une heure cliqué/activé dans semaine et jour |
-| `onRangeSelect` | plage glissée dans semaine/jour (active la sélection) |
-| `onEventMove` | événement déplacé au glisser dans semaine/jour |
-| `onEventDelete` | `Suppr`/`Retour arrière` sur un événement ayant le focus |
-| `renderEvent` | rendu personnalisé du contenu d'un événement |
-| `toolbarExtra` | contenu ajouté à la fin de la toolbar |
-| `onEventResize` | événement redimensionné par sa poignée basse |
-| `searchable` | affiche un champ de recherche dans la toolbar (défaut : `false`) |
-| `searchDebounceMs` | délai d'inactivité avant d'appliquer le filtre (défaut : 200) |
-| `onEventClick`, `onDayClick`, `onShowMore` | interaction |
+| Prop                                       | Rôle                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| `events`                                   | `EventInput[]`, normalisés avant rendu (les entrées invalides sont écartées) |
+| `date` / `defaultDate`                     | mode contrôlé / non contrôlé (défaut : aujourd'hui)                          |
+| `view` / `defaultView`                     | `month`, `week`, `day`, `timeline`, `agenda`                                 |
+| `views`                                    | vues proposées dans le sélecteur — filtrées sur celles réellement rendues    |
+| `locale` / `messages`                      | langue (`fr-FR` → `fr`) et surcharges de libellés                            |
+| `weekStartsOn`                             | `1` (lundi, défaut) ou `0` (dimanche)                                        |
+| `maxEventsPerDay`                          | événements visibles par cellule mois avant le « +n » (défaut : 3)            |
+| `startHour` / `endHour`                    | plage horaire des vues semaine/jour (défaut : 0–24)                          |
+| `hourHeight`                               | hauteur d'une heure en pixels dans les vues semaine/jour (défaut : 44)       |
+| `laneHeight`                               | hauteur d'un couloir dans la timeline (défaut : 32)                          |
+| `agendaDays`                               | nombre de jours listés par la vue agenda (défaut : 7)                        |
+| `onEventDoubleClick`                       | double-clic sur un événement (le clic simple est aussi émis)                 |
+| `onSlotClick`                              | créneau d'une heure cliqué/activé dans semaine et jour                       |
+| `onRangeSelect`                            | plage glissée dans semaine/jour (active la sélection)                        |
+| `onEventMove`                              | événement déplacé au glisser dans semaine/jour                               |
+| `onEventDelete`                            | `Suppr`/`Retour arrière` sur un événement ayant le focus                     |
+| `renderEvent`                              | rendu personnalisé du contenu d'un événement                                 |
+| `toolbarExtra`                             | contenu ajouté à la fin de la toolbar                                        |
+| `onEventResize`                            | événement redimensionné par sa poignée basse                                 |
+| `searchable`                               | affiche un champ de recherche dans la toolbar (défaut : `false`)             |
+| `searchDebounceMs`                         | délai d'inactivité avant d'appliquer le filtre (défaut : 200)                |
+| `onEventClick`, `onDayClick`, `onShowMore` | interaction                                                                  |
 
 `MonthView`, `WeekView`, `TimelineView`, `AgendaView` et `SchedulerToolbar` sont aussi
 exportés séparément si tu veux composer ton propre en-tête. Montées seules,
@@ -218,22 +218,22 @@ La grille mois expose `role="grid"` avec des lignes (`role="row"`), des en-tête
 `columnheader` et des `gridcell`. Aujourd'hui est marqué `aria-current="date"`
 (jamais `aria-selected` : aucune sélection n'existe).
 
-Une seule case mois est dans l'ordre de tabulation (*roving tabindex*), puis :
+Une seule case mois est dans l'ordre de tabulation (_roving tabindex_), puis :
 
-| Touche | Action |
-|---|---|
-| `←` / `→` | jour précédent / suivant |
-| `↑` / `↓` | semaine précédente / suivante |
-| `Home` / `End` | premier / dernier jour de la semaine |
+| Touche                | Action                                                   |
+| --------------------- | -------------------------------------------------------- |
+| `←` / `→`             | jour précédent / suivant                                 |
+| `↑` / `↓`             | semaine précédente / suivante                            |
+| `Home` / `End`        | premier / dernier jour de la semaine                     |
 | `PageUp` / `PageDown` | mois précédent / suivant (si `onMonthChange` est fourni) |
-| `Entrée` / `Espace` | active le jour (`onDayClick`) |
+| `Entrée` / `Espace`   | active le jour (`onDayClick`)                            |
 
 `MonthView` expose `onMonthChange` pour la pagination ; `Scheduler` le câble sur
 sa date courante. Montée seule sans ce callback, la vue ne change pas de mois au
 clavier — elle ne peut pas décider à la place de l'appelant.
 
 Les vues semaine et jour exposent les heures comme des cases tabulables
-(*roving tabindex*) : `↓`/`↑` d'une heure, `←`/`→` d'un jour, `Home`/`End` aux
+(_roving tabindex_) : `↓`/`↑` d'une heure, `←`/`→` d'un jour, `Home`/`End` aux
 bornes, `Entrée`/`Espace` pour sélectionner. Le sélecteur de date suit le même
 modèle (flèches inversées en RTL) et referme sur `Échap`.
 
@@ -319,10 +319,18 @@ rend les événements horaires manipulables :
 
 ### Sélection de plage
 
+La toolbar remplace les anciens boutons de vue par un **sélecteur non natif**
+(icône + texte, `ViewSelect`) : un déclencheur `aria-haspopup="listbox"` ouvre
+une listbox ARIA, navigable aux flèches, `Home`/`End`, `Entrée` et `Échap`.
+`views` filtre toujours les options proposées.
+
 Fournir `onRangeSelect` active la sélection dans les vues semaine et jour :
 
 ```tsx
-<Scheduler events={events} onRangeSelect={(start, end) => openDialog(start, end)} />
+<Scheduler
+  events={events}
+  onRangeSelect={(start, end) => openDialog(start, end)}
+/>
 ```
 
 - **glisser** d'une case à l'autre : `off(pointerup)` à l'extérieur de la grille
@@ -370,11 +378,32 @@ const [editor, setEditor] = useState(null)
 - `<dialog>` **natif** + `showModal()` : piège de focus, fond inerte et `Échap`
   viennent du navigateur — pas de Radix, pas de CSS externe ; repli sur
   l'attribut `open` quand `showModal` n'existe pas (SSR, tests) ;
-- champs : titre, début, fin (`datetime-local`), journée entière ;
-- validation : titre non vide, fin ≥ début, messages traduits et `role="alert"` ;
+- champs : titre, **date et heure séparées** pour chaque borne (`<input
+type="date">` + `<input type="time">`) et journée entière — deux colonnes
+  qui passent en pile sur mobile, sans `datetime-local` côte à côte ;
+- validation : titre non vide, date réellement existante (`2026-02-31` est
+  refusé), fin strictement postérieure au début, messages traduits et
+  `role="alert"` ;
 - `onSubmit` reçoit `{ title, start, end, allDay }` en `Date` et **ne ferme
   pas** le dialogue : l'appelant referme, ou affiche une erreur métier ;
-- `toDateTimeInputValue(date)` est exporté (`yyyy-MM-ddTHH:mm` en heure locale).
+- `toDateInputValue`, `toTimeInputValue`, `toDateTimeInputValue` et
+  `parseDateTimeInput` sont exportés (`yyyy-MM-dd`, `HH:mm`, et parsing local
+  sans débordement).
+
+`slots` remplace une partie du dialogue sans perdre la validation :
+
+```tsx
+<EventEditorDialog
+  open
+  onSubmit={save}
+  onCancel={close}
+  slots={{
+    header: ({ t }) => <h2>{t('createEvent')}</h2>,
+    fields: ({ fields, errors, setField, t }) => <MonFormulaire … />,
+    footer: ({ submit, cancel, t }) => <MesActions … />
+  }}
+/>
+```
 
 ### Suppression au clavier
 
@@ -447,27 +476,27 @@ import { fromLegacyEvent } from '@rouftomb/scheduler'
 const events = legacyEvents.map(fromLegacyEvent)
 ```
 
-| v2 (`react-mui-scheduler` 2.x) | v3 (`@rouftomb/scheduler`) |
-|---|---|
-| `events: { id, label, date, startHour, endHour }` | `events: { id, title, start, end, allDay?, color?, groupLabel?, user? }` (`Date` ou ISO) |
-| `options.defaultMode` | `defaultView` (`month`, `week`, `day`, `timeline`, `agenda`) |
-| `options.startWeekOn: 'mon' \| 'sun'` | `weekStartsOn: 1 \| 0` |
-| `options.transitionMode` | retiré : plus d'animation de changement de vue, le CSS de l'hôte décide |
-| `options.minWidth` / `maxWidth` / `minHeight` / `maxHeight` / `height` | `className` / `style` sur le conteneur |
-| `alertProps` (Alerte MUI) | retiré : la notification est du ressort de l'application |
-| `toolbarProps.showSearchBar` | `searchable` |
-| `toolbarProps.showSwitchModeButtons` | `views` (liste des vues proposées) — une seule vue masque le sélecteur |
-| `toolbarProps.showDatePicker` | le sélecteur apparaît dès que `onDateChange` est fourni |
-| `toolbarProps.showOptions` | `toolbarExtra` |
-| `locale` / `messages` | identiques ; `messages` est typé (`CommonMessages`) et fusionné |
-| `legacyStyle` | retiré : un seul rendu |
-| `PaperProps` | `className` |
-| `preventDefaultOnSearch` | retiré : la recherche n'est pas un formulaire soumis |
-| `onCellClick(event, row, day)` | `onDayClick(date)`, `onSlotClick(start, end)`, `onRangeSelect(start, end)` |
-| `onTaskClick(event, task)` | `onEventClick(event)` + `onEventDoubleClick(event)` |
-| `onEventsChange(event)` | `onEventMove(event, range)` / `onEventResize(event, range)` + mutation côté application |
-| `onSearchResult(result)` | retiré : le filtre s'applique en interne (`filterEvents` est exporté pour filtrer en amont) |
-| `onAlertCloseButtonClicked` | retiré avec `alertProps` |
+| v2 (`react-mui-scheduler` 2.x)                                         | v3 (`@rouftomb/scheduler`)                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `events: { id, label, date, startHour, endHour }`                      | `events: { id, title, start, end, allDay?, color?, groupLabel?, user? }` (`Date` ou ISO)    |
+| `options.defaultMode`                                                  | `defaultView` (`month`, `week`, `day`, `timeline`, `agenda`)                                |
+| `options.startWeekOn: 'mon' \| 'sun'`                                  | `weekStartsOn: 1 \| 0`                                                                      |
+| `options.transitionMode`                                               | retiré : plus d'animation de changement de vue, le CSS de l'hôte décide                     |
+| `options.minWidth` / `maxWidth` / `minHeight` / `maxHeight` / `height` | `className` / `style` sur le conteneur                                                      |
+| `alertProps` (Alerte MUI)                                              | retiré : la notification est du ressort de l'application                                    |
+| `toolbarProps.showSearchBar`                                           | `searchable`                                                                                |
+| `toolbarProps.showSwitchModeButtons`                                   | `views` (liste des vues proposées) — une seule vue masque le sélecteur                      |
+| `toolbarProps.showDatePicker`                                          | le sélecteur apparaît dès que `onDateChange` est fourni                                     |
+| `toolbarProps.showOptions`                                             | `toolbarExtra`                                                                              |
+| `locale` / `messages`                                                  | identiques ; `messages` est typé (`CommonMessages`) et fusionné                             |
+| `legacyStyle`                                                          | retiré : un seul rendu                                                                      |
+| `PaperProps`                                                           | `className`                                                                                 |
+| `preventDefaultOnSearch`                                               | retiré : la recherche n'est pas un formulaire soumis                                        |
+| `onCellClick(event, row, day)`                                         | `onDayClick(date)`, `onSlotClick(start, end)`, `onRangeSelect(start, end)`                  |
+| `onTaskClick(event, task)`                                             | `onEventClick(event)` + `onEventDoubleClick(event)`                                         |
+| `onEventsChange(event)`                                                | `onEventMove(event, range)` / `onEventResize(event, range)` + mutation côté application     |
+| `onSearchResult(result)`                                               | retiré : le filtre s'applique en interne (`filterEvents` est exporté pour filtrer en amont) |
+| `onAlertCloseButtonClicked`                                            | retiré avec `alertProps`                                                                    |
 
 Ajouts v3 sans équivalent v2 : vue `agenda`, `onEventDelete`,
 `renderEvent`, `onSlotClick`, `onRangeSelect`, `onEventMove`, `onEventResize`,
