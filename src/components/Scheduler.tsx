@@ -78,6 +78,8 @@ export interface SchedulerProps {
   /** Événement redimensionné par sa poignée basse dans semaine/jour. */
   onEventResize?: (event: NormalizedEvent, range: EventRange) => void
   onShowMore?: (date: Date, events: NormalizedEvent[]) => void
+  /** Affiche le menu d'options (export CSV/PDF, impression). Défaut : `true`. */
+  showOptions?: boolean
   /** Contenu ajouté à la fin de la toolbar. */
   toolbarExtra?: ReactNode
   className?: string
@@ -120,6 +122,7 @@ export function Scheduler({
   renderEvent,
   onDayClick,
   onShowMore,
+  showOptions = true,
   toolbarExtra,
   onSlotClick,
   onRangeSelect,
@@ -204,6 +207,8 @@ export function Scheduler({
           searchValue={searchable ? query : undefined}
           onSearchChange={searchable ? setQuery : undefined}
           onViewChange={setCurrentView}
+          events={visible}
+          showOptions={showOptions}
           extra={toolbarExtra}
         />
 

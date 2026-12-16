@@ -47,6 +47,16 @@ export { getViewTitle, SchedulerToolbar } from './components/Toolbar'
 export type { SchedulerToolbarProps } from './components/Toolbar'
 export { ViewSelect } from './components/ViewSelect'
 export type { ViewSelectProps } from './components/ViewSelect'
+export { OptionsMenu } from './components/OptionsMenu'
+export type { OptionsMenuProps } from './components/OptionsMenu'
+
+export {
+  downloadEventsCsv,
+  downloadEventsPdf,
+  eventsToCsv,
+  eventsToPdf
+} from './export'
+export type { EventsPdfOptions } from './export'
 
 export {
   buildTimelineLayout,

@@ -103,16 +103,44 @@ import { Scheduler } from '@rouftomb/scheduler'
 | `onEventMove`                              | event moved by dragging in week/day                                          |
 | `onEventDelete`                            | `Del`/`Backspace` on a focused event                                         |
 | `renderEvent`                              | custom rendering of an event content                                         |
+| `showOptions`                              | shows the options menu (Export CSV/PDF, Print) in the toolbar (default: `true`) |
 | `toolbarExtra`                             | content appended at the end of the toolbar                                   |
 | `onEventResize`                            | event resized by its bottom handle                                           |
 | `searchable`                               | shows a search field in the toolbar (default: `false`)                       |
 | `searchDebounceMs`                         | idle delay before applying the filter (default: 200)                         |
 | `onEventClick`, `onDayClick`, `onShowMore` | interaction                                                                  |
 
-`MonthView`, `WeekView`, `TimelineView`, `AgendaView` and `SchedulerToolbar` are
-also exported separately if you want to compose your own header. Mounted alone,
-each derives its labels from its `locale` prop; under `<Scheduler>`, the parent
-translator (locale + `messages` overrides) takes precedence.
+`MonthView`, `WeekView`, `TimelineView`, `AgendaView`, `SchedulerToolbar` and
+`OptionsMenu` are also exported separately if you want to compose your own
+header. Mounted alone, each derives its labels from its `locale` prop; under
+`<Scheduler>`, the parent translator (locale + `messages` overrides) takes
+precedence.
+
+## Options menu and export
+
+The toolbar options menu (`OptionsMenu`, shown when `showOptions` is not
+`false`) offers **Export CSV**, **Export PDF** and **Print**. Export helpers work
+in the browser without any dependency:
+
+```ts
+import {
+  eventsToCsv,
+  eventsToPdf,
+  downloadEventsCsv,
+  downloadEventsPdf
+} from '@rouftomb/scheduler'
+
+const csv = eventsToCsv(events) // RFC 4180, CRLF line endings
+const pdf = eventsToPdf(events, { title: 'Agenda' }) // Uint8Array (A4, Helvetica)
+downloadEventsCsv(events, 'agenda.csv')
+downloadEventsPdf(events, { title: 'Agenda' }, 'agenda.pdf')
+```
+
+The exports use the normalised event model (`NormalizedEvent`): ISO start/end,
+all-day flag, group, person, colour and attendee names. The PDF writer paginates
+long lists and approximates characters outside WinAnsi. Menu labels come from
+`@rouftomb/core` messages (`options`, `exportCsv`, `exportPdf`, `print`) and
+follow the scheduler locale or `messages` overrides.
 
 ## Week / day view
 

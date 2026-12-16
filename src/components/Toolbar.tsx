@@ -11,8 +11,10 @@ import {
 import type { WeekStartsOn } from '@rouftomb/core'
 
 import { useViewTranslator } from '../i18n'
+import type { NormalizedEvent } from '../types'
 import type { SchedulerView } from '../views'
 import { DatePickerPopover } from './DatePickerPopover'
+import { OptionsMenu } from './OptionsMenu'
 import { ViewSelect } from './ViewSelect'
 
 export interface SchedulerToolbarProps {
@@ -32,6 +34,10 @@ export interface SchedulerToolbarProps {
   searchValue?: string
   onSearchChange?: (value: string) => void
   onViewChange?: (view: SchedulerView) => void
+  /** Événements exportés par le menu d'options ; sans tableau, le menu est masqué. */
+  events?: readonly NormalizedEvent[]
+  /** Masque le menu d'options même quand `events` est fourni. Défaut : `true`. */
+  showOptions?: boolean
   /** Contenu ajouté à la fin de la barre (boutons propres à l'application). */
   extra?: ReactNode
   className?: string
@@ -57,6 +63,8 @@ export function SchedulerToolbar({
   searchValue = '',
   onSearchChange,
   onViewChange,
+  events,
+  showOptions = true,
   extra,
   className
 }: SchedulerToolbarProps) {
@@ -124,6 +132,10 @@ export function SchedulerToolbar({
             onChange={onViewChange}
             locale={locale}
           />
+        ) : null}
+
+        {showOptions && events ? (
+          <OptionsMenu events={events} locale={locale} />
         ) : null}
 
         {extra}
