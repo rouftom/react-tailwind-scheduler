@@ -2,6 +2,10 @@
 
 React calendar styled with Tailwind, with no MUI dependency: event model,
 overlap layout, five views (month, week, day, timeline, agenda) and a toolbar.
+Today is highlighted in the week and day headers and a red line marks the
+current time, as in Google Calendar.
+
+[Demo here](https://rouftom.github.io/react-tailwind-scheduler-demo/)
 
 ```bash
 bun add @rouftomb/scheduler
