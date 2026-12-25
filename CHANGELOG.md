@@ -1,5 +1,12 @@
 # @rouftomb/scheduler
 
+## 0.5.2
+
+### Patch Changes
+
+- 7170af9: Le README du paquet documente le repère du jour et de l'heure courantes et
+  pointe vers la démo publiée sur GitHub Pages, visible sur la page npm.
+
 ## 0.5.1
 
 ### Patch Changes
