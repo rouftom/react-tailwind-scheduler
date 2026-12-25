@@ -131,6 +131,32 @@ export function buildWeekLayout(
   })
 }
 
+/**
+ * Décalage vertical (en pixels) de la ligne de l'heure courante.
+ *
+ * `null` quand l'instant courant tombe hors de la plage affichée : la ligne
+ * n'aurait pas de place dans la grille. Les secondes comptent, sans quoi la
+ * ligne sauterait d'une minute à l'autre.
+ */
+export function currentTimeOffset(
+  now: Date,
+  options: { startHour?: number; endHour?: number; hourHeight?: number } = {}
+): number | null {
+  const { startHour, endHour } = resolveHourRange(
+    options.startHour,
+    options.endHour
+  )
+  const hourHeight = options.hourHeight ?? 44
+  const minutes =
+    now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60
+  const from = startHour * 60
+  const to = endHour * 60
+
+  if (minutes < from || minutes >= to) return null
+
+  return ((minutes - from) / 60) * hourHeight
+}
+
 /** Étiquettes d'heures (`8`, `9`, …) pour la gouttière. */
 export function getHourTicks(startHour = 0, endHour = 24): number[] {
   const range = resolveHourRange(startHour, endHour)

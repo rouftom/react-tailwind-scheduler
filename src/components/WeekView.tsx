@@ -27,7 +27,13 @@ import { AvatarStack } from './AvatarStack'
 import { moveEventRange, resizeEventRange } from '../drag'
 import type { EventRange } from '../drag'
 import type { NormalizedEvent } from '../types'
-import { buildWeekLayout, getHourTicks, resolveHourRange } from '../week'
+import { useNow } from '../now'
+import {
+  buildWeekLayout,
+  currentTimeOffset,
+  getHourTicks,
+  resolveHourRange
+} from '../week'
 
 export interface WeekViewProps {
   /** Semaine (ou jour) affichée. */
@@ -151,6 +157,19 @@ export function WeekView({
 
   const range = resolveHourRange(startHour, endHour)
   const ticks = getHourTicks(range.startHour, range.endHour)
+
+  // Ligne de l'heure courante : seulement si aujourd'hui est dans la semaine
+  // affichée et si l'instant tombe dans la plage horaire visible.
+  const now = useNow()
+  const nowIndex = columns.findIndex(column => isSameDay(column.day, now))
+  const nowTop =
+    nowIndex === -1
+      ? null
+      : currentTimeOffset(now, {
+          startHour: range.startHour,
+          endHour: range.endHour,
+          hourHeight
+        })
 
   const gridRef = useRef<HTMLDivElement>(null)
   const keyboardNav = useRef(false)
@@ -643,6 +662,17 @@ export function WeekView({
                 style={{ top: (hour - range.startHour) * hourHeight }}
               />
             ))}
+
+            {dayIndex === nowIndex && nowTop !== null ? (
+              <div
+                aria-hidden="true"
+                data-now-line={key}
+                className="pointer-events-none absolute inset-x-0 z-20 border-t-2 border-[var(--rt-color-now,#ea4335)]"
+                style={{ top: nowTop }}
+              >
+                <span className="absolute left-0 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--rt-color-now,#ea4335)]" />
+              </div>
+            ) : null}
 
             {timed.map(
               ({

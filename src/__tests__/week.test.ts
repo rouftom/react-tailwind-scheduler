@@ -5,6 +5,7 @@ import { toDateKey } from '@rouftomb/core'
 import { normalizeEvents } from '../normalize'
 import {
   buildWeekLayout,
+  currentTimeOffset,
   getHourTicks,
   getWeekDays,
   resolveHourRange
@@ -157,5 +158,36 @@ describe('buildWeekLayout', () => {
       { id: 'a', column: 0, columns: 2 },
       { id: 'b', column: 1, columns: 2 }
     ])
+  })
+})
+
+describe('currentTimeOffset', () => {
+  test('place la ligne à la minute courante', () => {
+    // 9 h 30 avec des heures de 44 px : 9,5 h depuis le haut de la grille.
+    expect(
+      currentTimeOffset(new Date(2026, 11, 16, 9, 30), { hourHeight: 44 })
+    ).toBe(418)
+    // Une grille qui démarre à 8 h décale la ligne de 8 h.
+    expect(
+      currentTimeOffset(new Date(2026, 11, 16, 9, 30), {
+        startHour: 8,
+        hourHeight: 40
+      })
+    ).toBe(60)
+  })
+
+  test('compte les secondes', () => {
+    expect(
+      currentTimeOffset(new Date(2026, 11, 16, 0, 0, 30), { hourHeight: 60 })
+    ).toBe(0.5)
+  })
+
+  test('renvoie null hors de la plage affichée', () => {
+    expect(
+      currentTimeOffset(new Date(2026, 11, 16, 7, 59), { startHour: 8 })
+    ).toBeNull()
+    expect(
+      currentTimeOffset(new Date(2026, 11, 16, 18, 0), { endHour: 18 })
+    ).toBeNull()
   })
 })

@@ -136,6 +136,36 @@ describe('WeekView', () => {
   })
 })
 
+describe('WeekView - heure courante', () => {
+  test('trace la ligne rouge dans la colonne du jour', () => {
+    const { container } = render(
+      <WeekView date={new Date()} events={events([])} hourHeight={40} />
+    )
+
+    const lines = container.querySelectorAll<HTMLElement>('[data-now-line]')
+
+    expect(lines).toHaveLength(1)
+
+    // La ligne reste dans la grille : entre 0 h et 24 h, donc entre 0 et la
+    // hauteur totale.
+    const top = parseFloat(lines[0].style.top)
+
+    expect(top).toBeGreaterThanOrEqual(0)
+    expect(top).toBeLessThan(24 * 40)
+    expect(lines[0].querySelector('span')).toBeTruthy()
+  })
+
+  test('reste discrète quand aujourd’hui n’est pas affiché', () => {
+    // Semaine de janvier 2000 : elle ne peut pas contenir aujourd'hui.
+    const { container } = render(
+      <WeekView date={new Date(2000, 0, 5)} events={events([])} />
+    )
+
+    expect(container.querySelector('[data-now-line]')).toBeNull()
+  })
+
+})
+
 describe('WeekView - créneaux', () => {
   test('un clic sur un créneau remonte l’heure de début et de fin', () => {
     const picked: string[] = []
